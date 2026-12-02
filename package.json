@@ -1,0 +1,56 @@
+{
+  "name": "igatex",
+  "productName": "iGateX",
+  "version": "1.2.0",
+  "iGateX": { "updateRepo": "" },
+  "description": "iGateX - APRS IGate",
+  "author": "iGateX <iGateX@wfz.jp>",
+  "main": "main.js",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "33.2.0",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "jp.wfz.igatex",
+    "productName": "iGateX",
+    "asar": false,
+    "directories": {
+      "output": "dist-installer"
+    },
+    "files": [
+      "main.js",
+      "launcher.js",
+      "igatex.js",
+      "igate.js",
+      "aprs.js",
+      "ax25.js",
+      "kiss.js",
+      "agw.js",
+      "symbols.js",
+      "mailer.js",
+      "discord.js",
+      "devices.js",
+      "dprs.js",
+      "modem.js",
+      "ptt.js",
+      "index.html",
+      "package.json",
+      "assets/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "iGateX"
+    },
+    "artifactName": "iGateX-Setup-${version}.${ext}"
+  }
+}
