@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-installer/
+config.json
+config.state.json
+logs/

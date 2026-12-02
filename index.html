@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="iGateX">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0054E3">
+<title>iGateX</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230f1d22'/%3E%3Cpath d='M14 46V26a18 18 0 0 1 36 0v20' fill='none' stroke='%2325d3b5' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M26 46V28a6 6 0 0 1 12 0v18' fill='none' stroke='%23ffb020' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+.dtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.dtwo .card{margin-bottom:0}@media(max-width:900px){.dtwo{grid-template-columns:minmax(0,1fr)}}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.dc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel)}
+.dc .k{font-size:12px;opacity:.7}.dc .v{font-size:22px;font-weight:700;margin-top:2px}.dc .s{font-size:12px;opacity:.7;margin-top:2px}
+.dc.ok .v{color:var(--ok)}.dc.bad .v{color:var(--bad)}.dc.warn .v{color:var(--warn)}
+:root{--bg:#f5f6f8;--panel:#fff;--fg:#1d2330;--mut:#6b7385;--line:#dfe3ea;--acc:#1f6feb;--ok:#1a8f4c;--warn:#c27a00;--bad:#c93232;--rf:#1a8f4c;--is:#2f6fdc;--tx:#b4378f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10141b;--panel:#171c26;--fg:#e6e9f0;--mut:#8b93a7;--line:#2a3141;--acc:#4c8dff;--ok:#3fbf75;--warn:#e0a030;--bad:#ef6b6b;--rf:#3fbf75;--is:#6ea0ff;--tx:#e07cc3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--uifont,-apple-system,"Hiragino Sans",system-ui,sans-serif);display:flex;flex-direction:column;height:100dvh}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0 6px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.dot.connected{background:var(--ok)}.dot.connecting{background:var(--warn)}
+.sb{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.sb span{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sb b{color:var(--fg);font-size:13px;margin-left:4px}
+.sb .hot b{color:var(--acc)}
+.stats{margin-left:auto;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+#setup{position:relative}
+.setup-x{position:absolute;top:14px;right:16px;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+h1 .ver{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;align-self:center}
+nav{display:flex;gap:2px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;color:var(--mut);padding:10px 14px;font:inherit;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
+main{flex:1;min-height:0;position:relative}
+section{position:absolute;inset:0;display:none;overflow:auto;padding:14px 16px}
+section.on{display:block}
+.log{font:12px/1.5 ui-monospace,Menlo,monospace}
+.log div{padding:3px 6px;border-bottom:1px solid var(--line);word-break:break-all}
+.log .rf{border-left:3px solid var(--rf)}.log .is{border-left:3px solid var(--is)}.log .tx{border-left:3px solid var(--tx)}
+.tag{display:inline-block;font-size:10px;padding:0 5px;border-radius:3px;margin-right:6px;color:#fff;background:var(--mut)}
+.tag.ok{background:var(--ok)}.tag.ng{background:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+input,select,button.btn,textarea{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+input[type=text],input[type=number],input[type=password],select{min-width:0}
+button.btn{cursor:pointer}button.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;max-width:760px}
+.card h2{font-size:14px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+label.f{margin:0 0 10px;font-size:12px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:3px;font-size:14px}
+.setgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.setgrid .col{min-width:0}@media(max-width:900px){.setgrid{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.three{grid-template-columns:1fr}}
+.card label.chk{padding:6px 2px}
+.card label.chk + label.chk{border-top:0}
+.symline{display:flex;gap:12px;align-items:flex-end;margin-bottom:6px}
+.symicon{font-size:30px;line-height:1;width:44px;text-align:center;padding-bottom:6px}
+.phgtext{font-size:13px;font-weight:600;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mut)}
+label:not(.chk) input,label:not(.chk) select,label:not(.chk) textarea{display:block;width:100%;margin-top:3px;color:var(--fg)}
+label.chk{display:flex;gap:10px;align-items:flex-start;color:var(--fg);font-size:13px;padding:8px 2px;cursor:pointer;margin:0}
+label.chk input[type=checkbox]{flex:none;width:18px;height:18px;margin:1px 0 0;padding:0;accent-color:var(--acc);cursor:pointer}
+label.chk .t{display:block;font-weight:600;line-height:1.4}
+label.chk small{display:block;color:var(--mut);font-size:12px;font-weight:400;line-height:1.45;margin-top:1px}
+.opts{margin-top:12px;border-top:1px solid var(--line)}
+.opts label.chk{border-bottom:1px solid var(--line)}
+.mon label.chk{padding:0;align-items:center;gap:6px}
+.le{margin-bottom:14px}.le-t{font-size:12px;color:var(--mut);margin-bottom:4px}
+.le .row{margin-bottom:6px;flex-wrap:nowrap}.le .row input{flex:1;min-width:0}
+.symlist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--panel)}
+.symlist .sg{position:sticky;top:0;background:var(--panel);font-weight:600;font-size:12px;color:var(--muted,#888);padding:4px 0;border-bottom:1px solid var(--line)}
+.symlist label{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;margin:0;cursor:pointer}
+.symlist label input{width:auto;margin:0;accent-color:var(--acc)}
+.symlist label small{color:var(--muted,#888);margin-left:auto;font-family:ui-monospace,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.chips label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:13px;color:var(--fg);cursor:pointer;margin:0;user-select:none}
+.chips label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+.chips label input{display:inline-block;width:auto;margin:0;accent-color:var(--acc)}
+.le-list{list-style:none;margin:0;padding:0;max-height:150px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.le-list li{display:flex;align-items:center;justify-content:space-between;padding:3px 6px 3px 10px;border-bottom:1px solid var(--line);font:13px ui-monospace,Menlo,monospace}
+.le-list li:last-child{border-bottom:0}.le-list .le-empty{color:var(--mut);font:12px -apple-system,system-ui,sans-serif;padding:8px 10px}
+.le-x{border:0;background:none;color:var(--mut);font-size:18px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:4px}.le-x:hover{color:#fff;background:var(--bad)}
+.le-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+#rules td:first-child{white-space:nowrap;font-weight:600}#rules td{vertical-align:top;overflow-wrap:anywhere}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--bg)}
+.warn.okbox{background:rgba(26,143,76,.12);border-color:var(--ok)}
+.warn{background:rgba(194,122,0,.12);border:1px solid var(--warn);border-radius:6px;padding:8px 10px;font-size:12px;margin:0 0 12px;color:var(--fg)}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 10px}
+.msg{max-width:560px;margin:0 0 6px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.msg.out{margin-left:auto;background:var(--acc);color:#fff;border-color:var(--acc)}
+.msg small{display:block;opacity:.7;font-size:11px}
+table{border-collapse:collapse;width:100%;max-width:760px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.mon{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.mon input[type=search]{flex:1;min-width:160px;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.log .row1{cursor:pointer}.log .det{margin:3px 0 4px 18px;padding:6px 8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;white-space:pre-wrap}
+.tag.ty{background:var(--acc)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;display:none;z-index:2000}
+
+/* ===== iGateX 独自デザイン: 左レール + 信号(シグナル)カラー ===== */
+:root{--bg:#eef3f2;--panel:#ffffff;--fg:#13262b;--mut:#62797f;--line:#d6e1e0;--acc:#0b8f7d;--ok:#10955a;--warn:#c47a00;--bad:#d03a3a;--rf:#10955a;--is:#2a6fd6;--tx:#b4378f;--rail:#0f1d22;--railfg:#9db4b9;--glow:rgba(16,149,90,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1216;--panel:#111e24;--fg:#e6f0f1;--mut:#7e98a0;--line:#1f3239;--acc:#25d3b5;--ok:#35d58a;--warn:#ffb020;--bad:#ff6262;--rf:#35d58a;--is:#6aa6ff;--tx:#e66bc4;--rail:#070e11;--railfg:#8aa4ab;--glow:rgba(53,213,138,.4)}}
+body{display:grid;grid-template-columns:176px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);font-feature-settings:"tnum";letter-spacing:.01em}
+header{grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 18px 8px;background:var(--panel)}
+header h1{font-size:17px;font-weight:800;letter-spacing:.04em}
+nav{grid-column:1;grid-row:2/5;flex-direction:column;gap:2px;padding:14px 10px;background:var(--rail);border:0;overflow:auto}
+nav button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:0;border-radius:10px;color:var(--railfg);font-size:14px;letter-spacing:.06em}
+nav button::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35;flex:none}
+nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+nav button.on{background:linear-gradient(90deg,rgba(37,211,181,.22),rgba(37,211,181,.04));color:#fff;border:0;font-weight:700}
+nav button.on::before{background:#25d3b5;opacity:1;box-shadow:0 0 8px #25d3b5}
+#netbar{grid-column:2;grid-row:2}#statbar{grid-column:2;grid-row:3}main{grid-column:2;grid-row:4}
+.sb{background:var(--bg);border-bottom:0;padding:8px 18px 0}
+.sb span{border-radius:999px;background:var(--panel)}
+.card{border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 6px 18px -12px rgba(0,0,0,.35)}
+.card h2{border-bottom:0;padding-bottom:0;font-size:13px;letter-spacing:.08em;color:var(--mut);text-transform:none;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--acc)}
+button.btn{border-radius:999px;padding:7px 14px}button.btn.pri{box-shadow:0 4px 14px -6px var(--acc)}
+.dc{border-radius:14px;position:relative;overflow:hidden}
+.dc::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line)}
+.dc.ok::after{background:var(--ok)}.dc.bad::after{background:var(--bad)}.dc.warn::after{background:var(--warn)}
+.dc .v{font-variant-numeric:tabular-nums}
+.dot.connected{box-shadow:0 0 0 3px var(--glow)}
+/* Status: ひと目で分かる「放置運用の主役」 */
+.hero{display:flex;align-items:center;gap:20px;border-radius:18px;padding:20px 22px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 140% at 0% 0%,var(--hc,transparent) 0%,transparent 55%);opacity:.18;pointer-events:none}
+.hero.ok{--hc:var(--ok)}.hero.warn{--hc:var(--warn)}.hero.bad{--hc:var(--bad)}
+.beat{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--hc,var(--mut));color:#fff;font-size:28px;font-weight:800;position:relative}
+.hero.ok .beat::after,.hero.bad .beat::after,.hero.warn .beat::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--hc);animation:ping 2.4s ease-out infinite}
+.hero.bad .beat::after{animation-duration:1.1s}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+@media (prefers-reduced-motion:reduce){.beat::after{animation:none!important}}
+.hero .ht{font-size:26px;font-weight:800;letter-spacing:.03em;line-height:1.2}
+.hero .hs{margin-top:4px;color:var(--mut);font-size:13px;white-space:pre-wrap;line-height:1.6}
+.hero .hm{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--mut);white-space:nowrap;line-height:1.8}
+.hero .hm b{color:var(--fg);font-size:15px}
+/* 初回セットアップの案内 */
+.setup{border-radius:18px;padding:18px 20px;margin-bottom:14px;background:var(--panel);border:1px dashed var(--acc)}
+.setup h3{margin:0 0 10px;font-size:16px}
+.setup ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.setup li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.setup li .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--line);color:var(--fg)}
+.setup li.done .n{background:var(--ok);color:#fff}
+.setup li .tx{flex:1}.setup li .tx small{display:block;color:var(--mut);font-size:12px}
+@media(max-width:720px){
+  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto}
+  nav{grid-column:1;grid-row:5;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;border-top:1px solid var(--line)}
+  nav button{flex-direction:column;gap:3px;padding:7px 6px;font-size:11px;letter-spacing:0}nav button::before{display:none}
+  #netbar,#statbar,main{grid-column:1}#netbar{grid-row:2}#statbar{grid-row:3}main{grid-row:4}
+  .hero{flex-wrap:wrap}.hero .hm{margin-left:0;text-align:left}.hero .ht{font-size:21px}
+}
+.subbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:8px}.subbox summary{cursor:pointer;color:var(--mut);font-size:12px}
+
+/* ---- タブごとの色と見た目 (ver.1.31) ---- */
+nav button[data-t=log]{--tc:#4d8dff}nav button[data-t=msg]{--tc:#2fd08a}nav button[data-t=heard]{--tc:#ff9f43}nav button[data-t=obj]{--tc:#b08cff}nav button[data-t=set]{--tc:#7fb3c2}nav button[data-t=set2]{--tc:#e0a96d}
+nav button[data-t=log]::before,nav button[data-t=msg]::before,nav button[data-t=heard]::before,nav button[data-t=obj]::before,nav button[data-t=set]::before,nav button[data-t=set2]::before{background:var(--tc);opacity:.7}
+nav button[data-t=log].on,nav button[data-t=msg].on,nav button[data-t=heard].on,nav button[data-t=obj].on,nav button[data-t=set].on,nav button[data-t=set2].on{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 28%,transparent),color-mix(in srgb,var(--tc) 4%,transparent))}
+nav button[data-t=log].on::before,nav button[data-t=msg].on::before,nav button[data-t=heard].on::before,nav button[data-t=obj].on::before,nav button[data-t=set].on::before,nav button[data-t=set2].on::before{background:var(--tc);opacity:1;box-shadow:0 0 8px var(--tc)}
+#s-log{--tc:#4d8dff}#s-msg{--tc:#2fd08a}#s-heard{--tc:#ff9f43}#s-obj{--tc:#b08cff}#s-set{--tc:#7fb3c2}
+.tabhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tc) 35%,var(--line));border-left:5px solid var(--tc);background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 20%,var(--panel)),var(--panel) 75%)}
+.tabhead b{font-size:17px;letter-spacing:.04em}.tabhead small{color:var(--mut);font-size:12px}
+#s-msg .card,#s-obj .card,#s-set .card{border-top:3px solid var(--tc)}
+#s-msg .btn.pri,#s-obj .btn.pri,#s-set .btn.pri,#s-log .btn.pri{background:var(--tc);border-color:var(--tc);color:#06161a}
+/* Packets: 通信の流れ */
+.log>div{margin:0 0 6px;padding:7px 10px;border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--panel)}
+.log .row1{padding:0;border:0}
+.tag.dir{font-weight:700;letter-spacing:.03em}.tag.dir.rf{background:var(--rf)}.tag.dir.is{background:var(--is)}.tag.dir.tx{background:var(--tx)}
+/* Messages: チャット */
+.msg{max-width:min(560px,86%);padding:8px 12px;border-radius:16px;border-bottom-left-radius:4px;margin:0 0 8px}
+.msg.out{border-bottom-left-radius:16px;border-bottom-right-radius:4px;background:var(--tc);border-color:var(--tc);color:#04140c}
+/* Heard: カード */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.hc{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--tc);border-radius:14px;padding:10px 12px}
+.hc .dev{margin:2px 0 4px;font-size:13px;font-weight:600;color:color-mix(in srgb,var(--tc) 65%,var(--fg))}.hc .dev.unk{color:var(--mut);font-weight:400;font-size:12px}
+.hc .cs{font-size:17px;font-weight:700;letter-spacing:.03em}.hc .ag{font-size:12px;color:var(--mut)}
+.hc .bd{display:inline-block;margin-top:6px;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--tc) 25%,transparent)}
+.hc .bd.dr{background:var(--tc);color:#06161a}
+.hc .bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}.hc .bar i{display:block;height:100%;background:var(--tc)}
+/* Settings: 左に項目、右に内容 */
+.setnav{display:flex;flex-direction:column;gap:3px}
+.setnav button{border:0;background:none;color:var(--fg);font:inherit;text-align:left;padding:8px 12px;border-radius:10px;cursor:pointer;border-left:3px solid transparent}
+.setnav button:hover{background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.setnav button.on{background:color-mix(in srgb,var(--tc) 22%,transparent);border-left-color:var(--tc);font-weight:700}
+#s-set.paged.on{display:grid;grid-template-columns:200px minmax(0,860px);gap:6px 18px;align-content:start}
+#s-set.paged .tabhead{grid-column:1/-1;position:sticky;top:-14px;z-index:5;align-items:center}
+#s-set.paged>#b-save{grid-column:2;justify-self:start}
+#s-set.paged .setgrid{grid-template-columns:minmax(0,1fr);align-content:start;align-self:start}
+#s-set.paged>.card{grid-column:2;margin-top:0!important}
+#s-set.paged .card.off{display:none}
+.card h3.subh{margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;letter-spacing:.04em;color:var(--mut)}
+@media(max-width:900px){#s-set.paged.on{display:block}.setnav{flex-direction:row;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}.setnav button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:6px 12px}.setnav button.on{border-color:var(--tc)}}
+
+/* ===== iGateX: Windows XP (Luna) 風デザイン ===== */
+:root,:root:not([data-theme=light]){--bg:#ECE9D8;--panel:#FFFFFF;--fg:#000000;--mut:#4F4F4F;--line:#ACA899;--acc:#316AC5;--ok:#2E8B1F;--warn:#B96B00;--bad:#C81E1E;--rf:#2E8B1F;--is:#1C5BD8;--tx:#A0278A;--rail:#6375D6;--railfg:#FFFFFF;--glow:rgba(46,139,31,.35);--uifont:Tahoma,"MS PGothic","MS UI Gothic","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,Verdana,sans-serif;color-scheme:light}
+body{font-family:var(--uifont);font-size:13px;letter-spacing:0;background:var(--bg);color:var(--fg)}
+/* タイトルバー (ヘッダー) */
+header{background:linear-gradient(180deg,#0997FF 0%,#0053EE 8%,#0050EE 40%,#0066FF 88%,#0066FF 93%,#005BFF 95%,#003DD7 96%,#003DD7 100%);border-bottom:1px solid #003C74;color:#fff;padding:5px 12px calc(5px + env(safe-area-inset-top));gap:6px 14px}
+header h1{font-size:15px;font-weight:700;letter-spacing:0;color:#fff;text-shadow:1px 1px 0 #0A246A}
+header .pill,.stats{color:#fff;text-shadow:1px 1px 0 rgba(0,0,40,.45);font-size:12px}
+h1 .ver{color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:3px;background:rgba(0,0,60,.18)}
+header .dot{border:1px solid rgba(0,0,0,.5);box-shadow:inset 0 1px 1px rgba(255,255,255,.6)}
+.dot.connected{background:#37D63B;box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}.dot.connecting{background:#FFB400}
+#t-rate{color:#FFE680!important}
+/* 左のタスクペイン (ナビ) */
+nav{background:linear-gradient(180deg,#7BA2E7 0%,#6375D6 100%);padding:12px 10px;gap:4px;border-right:1px solid #003C74}
+#nav button{border-radius:3px;color:#fff;font-size:13px;letter-spacing:0;font-weight:700;text-shadow:none;padding:7px 10px;background:none;border:1px solid transparent}
+#nav button::before{content:"";width:12px;height:12px;border-radius:3px;background:linear-gradient(180deg,#fff,#C6D3F7);border:1px solid #fff;opacity:1;box-shadow:none}
+#nav button:hover{background:rgba(255,255,255,.18);color:#fff;text-decoration:underline}
+#nav button.on,#nav button[data-t].on{background:#fff;color:#215DC6;border:1px solid #fff;font-weight:700;box-shadow:none}
+#nav button.on::before,#nav button[data-t].on::before{background:linear-gradient(180deg,#5AB04B,#2E8B1F);border:1px solid #1B5E12;box-shadow:none;opacity:1}
+/* カウンターの帯 */
+.sb{background:var(--bg);padding:6px 10px 4px;border-bottom:1px solid #ACA899}
+.sb span{border-radius:2px;background:#fff;border:1px solid #7F9DB9;color:var(--fg);padding:1px 6px}
+.sb b{color:#000}.sb .hot b{color:#0A3CC8}
+/* タブの見出し = ウィンドウのタイトルバー */
+.tabhead{border:1px solid #0831D9;border-left:1px solid #0831D9;border-radius:7px 7px 0 0;padding:4px 10px;margin:0 0 10px;background:linear-gradient(180deg,#0997FF 0%,#0053EE 10%,#0050EE 50%,#0066FF 92%,#003DD7 100%);align-items:center}
+.tabhead b{color:#fff;font-size:14px;letter-spacing:0;text-shadow:1px 1px 0 #0A246A}.tabhead small{color:#DCE8FF;font-size:12px}
+/* カード = ダイアログ (グループ) */
+.card{background:#fff;border:1px solid #0054E3;border-top:1px solid #0054E3;border-radius:7px 7px 0 0;box-shadow:2px 2px 4px rgba(0,0,0,.28);padding:0 12px 12px;overflow:hidden}
+#s-msg .card,#s-obj .card,#s-set .card{border-top:1px solid #0054E3}
+.card h2{margin:0 -12px 12px;padding:4px 10px;font-size:13px;letter-spacing:0;color:#fff;text-shadow:1px 1px 0 #0A246A;background:linear-gradient(180deg,#0997FF 0%,#0053EE 10%,#0050EE 50%,#0066FF 92%,#003DD7 100%);border-bottom:1px solid #003C74;display:block}
+.card h2::before{display:none}
+.card h3.subh{border-top:1px solid #ACA899;color:#215DC6;font-weight:700;letter-spacing:0;font-size:13px}
+.dc{border-radius:0;border:1px solid #7F9DB9;background:#fff;box-shadow:inset 1px 1px 0 #fff}
+.dc::after{width:4px}
+.hero,.setup{border-radius:0;border:1px solid #7F9DB9;background:#fff;box-shadow:2px 2px 3px rgba(0,0,0,.2)}
+.setup{border-style:solid;border-color:#0054E3}
+.setup li{border-radius:0;background:#ECE9D8}
+.beat{border:2px solid #fff;box-shadow:0 0 0 1px #7F9DB9,inset 0 2px 3px rgba(255,255,255,.6)}
+/* 入力部品 */
+input,select,textarea{font-family:var(--uifont);font-size:13px;color:#000;background:#fff;border:1px solid #7F9DB9;border-radius:0;padding:3px 4px}
+input:focus,select:focus,textarea:focus{outline:1px solid #316AC5;outline-offset:0}
+label.f input,label.f select,label.f textarea{font-size:13px}
+label{color:#000}label.f{font-size:12px}
+input[type=checkbox],input[type=radio]{accent-color:#2E8B1F}
+button.btn{font-family:var(--uifont);font-size:13px;color:#000;border:1px solid #003C74!important;border-radius:3px;padding:3px 14px;background:linear-gradient(180deg,#FFFFFF 0%,#F4F3EE 40%,#ECEBE5 86%,#D6D0C5 100%)!important;box-shadow:none}
+button.btn:hover:not(:disabled){box-shadow:inset 0 0 0 1px #FFF0CF,inset 0 0 0 2px #F8B330;border-color:#003C74}
+button.btn:active:not(:disabled){background:linear-gradient(180deg,#CDCAC3,#E3E3DB)!important;box-shadow:inset 1px 1px 2px rgba(0,0,0,.35)}
+button.btn:disabled{color:#A0A0A0;border-color:#C9C7BA!important;background:#F4F2E8!important}
+#s-set .btn.pri,#s-obj .btn.pri,#s-msg .btn.pri,#s-log .btn.pri,button.btn.pri{color:#000;font-weight:700;box-shadow:inset 0 0 0 1px #CEE7FF,inset 0 0 0 2px #98B8EA;background:linear-gradient(180deg,#FFFFFF 0%,#F4F3EE 40%,#ECEBE5 86%,#D6D0C5 100%)!important;border-color:#003C74}
+/* 「保存して適用」は、スタートボタンの緑 */
+#s-set .btn#b-save,#s-set .btn#b-save-top,#b-save,#b-save-top{color:#fff!important;text-shadow:1px 1px 0 #1B5E12;font-weight:700;border:1px solid #1B5E12!important;border-radius:3px 10px 10px 3px;padding:4px 18px 4px 14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)!important;background:linear-gradient(180deg,#6DC25E 0%,#3C9A3C 14%,#2E8B1F 60%,#3A9F2B 90%,#2A7A1B 100%)!important}
+#s-set .btn#b-save:hover,#s-set .btn#b-save-top:hover{background:linear-gradient(180deg,#86D679 0%,#4DB04A 14%,#3A9F2B 60%,#4CB33B 90%,#3A8F2B 100%)!important}
+/* Settings の左一覧 = 選択リスト */
+.setnav button{border-radius:0;border-left:0;color:#000;padding:4px 10px;font-size:13px}
+.setnav button:hover{background:#E4EAF7}
+.setnav button.on{background:#316AC5;color:#fff;font-weight:700}
+.chips label{border-radius:2px;background:#fff;border:1px solid #7F9DB9}
+.chips label:has(input:checked){background:#316AC5;border-color:#0A3CC8;color:#fff}
+.le-list,.symlist{border-radius:0;border:1px solid #7F9DB9;background:#fff}
+.symlist .sg{background:#ECE9D8}
+.le-x:hover{background:#C81E1E}
+.warn{border-radius:0;background:#FFFFE1;border:1px solid #000}
+.warn.okbox{background:#E5F5DE;border-color:#2E8B1F}
+table{background:#fff}td,th{border-bottom:1px solid #D4D0C8}th{background:#ECE9D8}
+tr.pick:hover td{background:#E4EAF7}
+/* Packets / Messages / Heard */
+.log>div{border-radius:0;border:1px solid #D4D0C8;border-left-width:5px;background:#fff;margin:0 0 3px;padding:4px 8px}
+.log .det{border-radius:0;background:#FFFFE1;border:1px solid #000}
+.tag{border-radius:2px}
+.msg{border-radius:8px;border-bottom-left-radius:0;background:#fff;border:1px solid #7F9DB9}
+.msg.out{border-radius:8px;border-bottom-right-radius:0;background:#D6E4FF;border-color:#7F9DB9;color:#000}
+.hc{border-radius:0;border:1px solid #7F9DB9;border-top:4px solid #316AC5;background:#fff}
+.hc .dev{color:#215DC6}.hc .bd{border-radius:2px;background:#E4EAF7}.hc .bd.dr{background:#316AC5;color:#fff}
+.hc .bar{border-radius:0;background:#D4D0C8}.hc .bar i{background:#2E8B1F}
+/* 通知 = バルーン */
+.toast{background:#FFFFE1;color:#000;border:1px solid #000;border-radius:8px;box-shadow:2px 2px 4px rgba(0,0,0,.4)}
+#netbar{background:#C81E1E}
+/* スクロールバー */
+*::-webkit-scrollbar{width:17px;height:17px}*::-webkit-scrollbar-track{background:#F3F1E9;border-left:1px solid #E1DFD3}
+*::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#C3D5FD,#8BB0F7 50%,#C3D5FD);border:1px solid #7F9DB9;border-radius:2px}
+*::-webkit-scrollbar-corner{background:#ECE9D8}
+@media(max-width:720px){nav{border-right:0;border-top:1px solid #003C74;background:linear-gradient(180deg,#7BA2E7,#6375D6)}#nav button::before{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 style="display:flex;align-items:center;gap:8px"><svg class="logo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25d3b5"/><stop offset="1" stop-color="#2a6fd6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="#0f1d22"/><path d="M14 46V26a18 18 0 0 1 36 0v20" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round"/><path d="M26 46V28a6 6 0 0 1 12 0v18" fill="none" stroke="#ffb020" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="50" r="3.5" fill="#fff"/></svg>iGateX<span id="ver" class="ver" style="display:none"></span></h1>
+  <span class="pill"><span class="dot" id="d-is"></span>APRS-IS <span id="t-is"></span></span>
+  <span class="pill"><span class="dot" id="d-tnc"></span>TNC <span id="t-tnc"></span></span>
+  <span class="pill" id="p-is2" style="display:none"><span class="dot" id="d-is2"></span>IS2 <span id="t-is2"></span></span>
+  <span class="pill" id="p-tnc2" style="display:none"><span class="dot" id="d-tnc2"></span>TNC2 <span id="t-tnc2"></span></span>
+  <span class="pill" id="t-rate" style="display:none;color:var(--warn);font-weight:600"><span class="dot connecting"></span><span id="t-rate-text">吐き出し休止中</span></span>
+  <span class="stats" id="stats" style="display:none"></span>
+</header>
+<nav id="nav">
+  <button data-t="dash" class="on">Status</button><button data-t="log">Packets</button><button data-t="msg">Messages</button><button data-t="heard">Heard</button><button data-t="obj">Objects</button><button data-t="set">Settings</button><button data-t="set2">TNC2 SetUp</button>
+</nav>
+<div id="netbar" style="display:none;background:#c0392b;color:#fff;padding:8px 14px;font-weight:600"></div>
+<div id="statbar"></div>
+<main>
+  <section id="s-dash" class="on">
+    <div id="setup" class="setup" style="display:none"></div>
+    <div id="hero" class="hero"><div class="beat" id="h-beat">…</div><div><div class="ht" id="h-title">確認中…</div><div class="hs" id="h-sub"></div></div><div class="hm" id="h-meta"></div></div>
+    <div id="updbox" class="card" style="display:none"><h2>新しい版があります</h2><div id="updtxt"></div></div>
+    <div id="alertbox" class="card" style="display:none;border-color:#c0392b"><h2 style="color:#c0392b">異常</h2><div id="alerts"></div></div>
+    <div class="dgrid" id="dgrid"></div>
+    <div class="dtwo">
+    <div class="card"><h2>吐き出しの結果（直近10件・古いものは順次消えます）</h2>
+      <p class="hint">ルールの条件に当てはまった局が、RFへ出されたか／出されなかった理由を表示します。</p>
+      <table><thead><tr><th>時刻</th><th>局</th><th>結果</th></tr></thead><tbody id="rulelog"></tbody></table></div>
+    <div class="card"><h2>最近の出来事</h2><div id="events" class="hint" style="white-space:pre-wrap;line-height:1.7"></div></div>
+    </div>
+    <p class="hint" id="diagnote"></p>
+  </section>
+  <section id="s-log">
+    <div class="mon">
+      <input type="search" id="f-q" placeholder="検索（コール・文字列）">
+      <select id="f-type"><option value="all">すべての種別</option><option value="position">位置</option><option value="object">オブジェクト</option><option value="message">メッセージ</option><option value="status">ステータス</option><option value="other">その他</option></select>
+      <label class="chk"><input type="checkbox" id="f-rf" checked>RF</label><label class="chk"><input type="checkbox" id="f-is" checked>IS</label><label class="chk"><input type="checkbox" id="f-tx" checked>送信</label>
+      <label class="chk"><input type="checkbox" id="f-pause">一時停止</label>
+      <button class="btn" id="f-clear">クリア</button><span class="hint" id="f-count"></span>
+    </div>
+    <div class="log" id="log"></div></section>
+  <section id="s-msg">
+    <div class="card"><h2>メッセージ送信</h2>
+      <div class="row"><input type="text" id="m-to" placeholder="宛先 (例 JA1ABC-9)" size="16" autocomplete="off" autocapitalize="characters" spellcheck="false"><select id="m-via"><option value="is">APRS-IS</option><option value="rf">RF</option><option value="both">両方</option></select></div>
+      <div class="row" id="m-pathrow" style="display:none"><label style="flex:1;min-width:240px">RFの経路（中継させるデジピーター。カンマ区切り）<input type="text" id="m-path" list="m-paths" placeholder="例 WIDE1-1,WIDE2-1　／　空欄＝直接" autocomplete="off" autocapitalize="characters" spellcheck="false"><datalist id="m-paths"><option value="WIDE1-1"><option value="WIDE1-1,WIDE2-1"><option value="WIDE2-2"></datalist></label></div>
+      <div class="row"><input type="text" id="m-text" maxlength="67" placeholder="本文 (67文字まで・半角英数推奨)" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px"><button class="btn pri" id="m-send">送信</button></div>
+      <p class="hint">APRSメッセージは原則ASCII（日本語は機器により文字化けします）。経路は、最寄りのデジピーター名（例 JA6XXX-1）も入力できます。</p></div>
+    <div id="msgs"></div>
+  </section>
+  <section id="s-heard"><div class="hgrid" id="heard"></div><p class="hint">直近30分にRFで聴取した局（IS→RFゲートの対象判定に使用）</p></section>
+  <section id="s-obj">
+    <div class="card"><h2>オブジェクト</h2>
+      <label class="f">オブジェクトを選ぶ<select id="o-pick"></select></label>
+      <label class="f">名前 (1〜9文字・英数字)<input type="text" id="o-name" maxlength="9" autocomplete="off" spellcheck="false" placeholder="例: HILL01"></label>
+      <div class="two"><label class="f">緯度<input type="text" id="o-lat" autocomplete="off"></label><label class="f">経度<input type="text" id="o-lon" autocomplete="off"></label></div>
+      <div class="symline"><label class="f" style="flex:1">シンボルを選ぶ<select id="o-symSel"></select></label><label class="f" id="o-symovl-w" style="width:150px">オーバーレイ文字<select id="o-symOvl"></select></label><span class="symicon" id="o-symicon"></span></div>
+      <label class="f">コメント (43文字まで・英数字)<input type="text" id="o-comment" maxlength="43" autocomplete="off" spellcheck="false"></label>
+      <div class="hint" id="o-state"></div>
+      <div class="row"><button class="btn pri" id="o-save" type="button">保存</button><button class="btn" id="o-send" type="button">今すぐ送信</button><button class="btn" id="o-toggle" type="button">有効にする</button><button class="btn" id="o-del" type="button">削除</button></div>
+      <div class="hint">送り先と間隔は、Settings の「ビーコン」の設定に従います（インターネット側・RF側の間隔が0でないこと、RF側は「RF送信を許可」がONであること、経路）。<br>・保存: 内容を登録・更新します。<br>・今すぐ送信: 1回だけ送ります。<br>・有効にする: 自局のビーコンを送るたびに、その直後に続けて送ります（送る間隔は、ビーコンの設定どおりです）。「無効にする」で、続けて送るのを止めます（取り消しは送りません）。<br>・削除: 送信済みなら、取り消し(Kill)を送って、一覧からも消します。</div>
+    </div>
+  </section>
+  <section id="s-set">
+    <div class="setgrid">
+    <div class="col">
+    <div class="card"><h2>自局</h2>
+      <label class="f">コールサイン-SSID<input type="text" id="c-callsign" placeholder="JA1XXX-10" autocapitalize="characters" spellcheck="false"></label>
+      <label class="f">APRS-IS Validation Number<input type="password" id="c-passcode" placeholder="空欄＝自動計算"></label>
+      <div class="two"><label class="f">緯度<input type="text" id="c-lat" autocomplete="off"></label><label class="f">経度<input type="text" id="c-lon" autocomplete="off"></label></div>
+      <div class="two"><label class="f">シンボルテーブル<input type="text" id="c-symbolTable" maxlength="1"></label><label class="f">シンボル<input type="text" id="c-symbolCode" maxlength="1"></label></div>
+      <div class="symline"><label class="f" style="flex:1">シンボルを選ぶ<select id="c-symSel"></select></label><label class="f" id="symovl-w" style="width:150px">オーバーレイ文字<select id="c-symOvl"></select></label><span class="symicon" id="sym-icon" title="現在のシンボル"></span></div>
+      <p class="hint">主テーブル(/)・代替テーブル(\\)の全シンボルから選べます。代替テーブルのシンボルには、オーバーレイ文字（A〜Z・0〜9）を重ねられます。I-Gate の一般的な設定は「ゲートウェイ（代替）」＋オーバーレイ「I」（テーブル「I」＋シンボル「&amp;」）です。</p>
+      <label class="f">コメント<input type="text" id="c-comment" maxlength="43"></label>
+      </div>
+
+    <div class="card"><h2>ビーコン</h2>
+      <div class="two"><label class="f">RF ビーコンの間隔 (分, 0=送らない)<input type="number" id="c-beaconRfMin" min="0"></label><label class="f">APRS-IS ビーコンの間隔 (分, 0=送らない)<input type="number" id="c-beaconIsMin" min="0"></label></div>
+      <label class="f">RF 送信パス<input type="text" id="c-beaconPath" placeholder="既定 NOGATE（例 WIDE1-1）" autocapitalize="characters" spellcheck="false"></label>
+      <p class="hint">0にした側へは送りません。RF側は「RF送信を許可」がONのときだけ送信されます。</p>
+      <div class="row"><button class="btn" id="b-beacon" type="button">今すぐビーコン送信</button></div></div>
+
+    <div class="card"><h2>メッセージの自動返信・コマンド</h2>
+      <label class="chk"><input type="checkbox" id="c-autoReply"><span><span class="t">自局宛のメッセージに自動で返信する</span><small>受信の1秒後に、来た経路（RFならRF、ISならIS）で返します。自局宛のメッセージには、本文の自動返信とは別に、ACK（受信確認）をいつも返します。こちらが送ったメッセージにACKが返ってきたら、メッセージ画面の状態が「ACK受信」に変わります。</small></span></label>
+      <label class="chk"><input type="checkbox" id="c-msgCommands"><span><span class="t">メッセージのコマンドに答える</span><small>自局宛のメッセージで、<code>?APRSP</code>（位置を今すぐ送る）、<code>?APRSS</code>（ステータス）、<code>?APRSD</code>（直接受信している局の一覧）、<code>?PING?</code>／<code>?APRST</code>（相手のメッセージが通ってきた経路）に、自動で答えます。RFで来たらRF、ISで来たらISで答えます。同じ相手へは60秒に1回までです。</small></span></label>
+      <label class="f">返信の本文（67文字まで）<input type="text" id="c-autoReplyText" maxlength="67" placeholder="AA:Msg Acked" autocomplete="off" spellcheck="false"></label>
+      <p class="hint">相手の本文が <code>AA:</code> で始まるとき（相手も自動返信のとき）は返信しません。同じメッセージ（同じ相手・同じ番号）には、1回だけ返信します。RFで返信するには「RF送信を有効にする」をオンに、ISで返信するには「受信専用」をオフにしてください。</p></div>
+    <div class="card"><h2>出力・アンテナ (PHG)</h2>
+      <label class="chk"><input type="checkbox" id="c-phgEnabled"><span><span class="t">ビーコンに PHG (出力・アンテナ高・利得・指向) を付ける</span></span></label>
+      <div class="three"><label class="f">送信出力 (W)<input type="number" id="c-phgPower" min="0" max="1000" step="1"></label><label class="f">アンテナ高 (m)<input type="number" id="c-phgHeight" min="0" max="9000" step="1"></label><label class="f">利得 (dBi)<input type="number" id="c-phgGain" min="0" max="30" step="1"></label></div>
+      <div class="two"><label class="f">指向<select id="c-phgDir"></select></label>
+      <label class="f">1時間あたりの送信回数の目安 (PHGの5桁目)<select id="c-phgRate"><option value="0">付けない (4桁)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select></label></div>
+      <p class="phgtext" id="phg-text"></p>
+      <p class="hint">アンテナ高は海抜ではなく、周囲の平均的な地表からの高さ (HAAT) です。各値は PHG の 1 桁コードに丸めて送ります (出力 0/1/4/9/16/25/36/49/64/81 W、高さ 10×2<sup>n</sup> ft)。通達範囲は APRS 規格の目安の式で計算した値で、指向性アンテナでも円で表示します。</p></div>
+
+    <div class="card"><h2>最長距離 (DX)</h2>
+      <label class="chk"><input type="checkbox" id="c-dxIs"><span><span class="t">最長距離を更新したらステータスを APRS-IS に送信 (aprs.fi のステータス欄に表示)</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-dxRf"><span><span class="t">RF にも送信 (ビーコンの RF 送信パスを使用)</span><small>「RF送信を許可」がONのときだけ送信します。</small></span></label>
+      <div class="two"><label class="f">リセット<select id="c-dxReset"><option value="hour">毎時 0 分</option><option value="day">毎日 0 時</option><option value="never">リセットしない</option></select></label><label class="f">距離の単位<select id="c-dxUnit"><option value="km">km</option><option value="mi">mi</option></select></label></div>
+      <p class="hint">RF で直接受信した局 (デジピート経由・オブジェクト・位置あいまいを除く) のうち、自局から最も遠い局を記録し「DX: JJ2YKR-2 35.29.80N 137.15.28E 46.8 km 08:20」の形で送ります。送信は最短 10 分間隔で、その間に記録が伸びたら 10 分後に最新を送ります。</p>
+      <p class="hint" id="dx-text"></p></div>
+
+    <div class="card"><h2>デジピータ</h2>
+      <label class="chk"><input type="checkbox" id="c-digipeat"><span><span class="t">デジピータとして中継する (WIDE1-1・自局コール指定)</span><small>「RF送信を許可」もONのときだけ動作します。重複(30秒)・ループ・自局発は中継しません。</small></span></label>
+      <label class="chk"><input type="checkbox" id="c-digiWide"><span><span class="t">WIDE2-n も中継する (広域デジ)</span></span></label>
+      <label class="f">UIflood のエイリアス (空欄で無効)<input type="text" id="c-uiFlood" maxlength="6" placeholder="例: KN" autocapitalize="characters" spellcheck="false"></label>
+      <label class="f">UItrace のエイリアス (空欄で無効)<input type="text" id="c-uiTrace" maxlength="6" placeholder="例: TRACE" autocapitalize="characters" spellcheck="false"></label>
+      <label class="f">UIflood/UItrace 中継の上限 (件/分)<input type="number" id="c-uiLimit" min="1" max="100"></label>
+      <p class="hint">UIflood: KN3-3 のような地域限定パスを、自局コールを入れずに残りホップだけ 1 減らして中継します (KN3-3 → KN3-2 → … → KN3*)。UItrace: TRACE3-3 のようなパスを、自局コールを残しながら 1 減らして中継します (TRACE3-3 → 自局*,TRACE3-2)。どちらもカンマ区切り・英字のみで、n は 1〜7 です。既存の中継局と範囲が重ならないか確認してから設定してください。</p>
+      <p class="hint">WIDE1-1 の中継 (フィルインデジ) で、モービル機やハンディ機に自局パケットの中継が返り、電測に使えます。WIDE2-n の中継は送信が増えるため、高所設置の局などで地域の運用ルールを確認してから有効にしてください。TNC 接続時のみ動作します。</p></div>
+
+    <div class="card"><h2>ゲート</h2>
+      <label class="chk"><input type="checkbox" id="c-gateRfToIs"><span><span class="t">RF → APRS-IS ゲート</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-gateIsToRf"><span><span class="t">APRS-IS → RF ゲート (ローカル局宛メッセージ)</span><small>自局の周辺で聞こえている局宛のメッセージだけをRFへ中継します。</small></span></label>
+      <label class="chk"><input type="checkbox" id="c-txEnabled"><span><span class="t">RF送信を許可</span><small>ビーコン・メッセージ・デジピータ・ゲート・吐き出しのRF送信を行います（免許・運用規則の範囲で）。既定はOFFです。</small></span></label>
+      <div class="two"><label class="f">ローカル局とみなす時間 (分)<input type="number" id="c-localMin" min="1" max="1440"></label><label class="f">IS→RF 送信パス<input type="text" id="c-gatePath" placeholder="空欄＝直接" autocapitalize="characters" spellcheck="false"></label></div>
+      <p class="hint">RFで聞こえてから、この時間以内の局を「ローカル局」とみなします（メッセージのゲートや、吐き出しの除外に使います）。</p>
+      <div class="le" style="margin-top:14px"><div class="le-t">除外局 (完全無視)</div>
+        <div class="row"><input type="text" id="ex-in" placeholder="コールサインを入力して Enter（例 JA1ABC / JA1ABC-9 / JA3*）" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="ex-add" type="button">追加</button></div>
+        <ul class="le-list" id="ex-list"></ul>
+        <div class="le-foot"><span id="ex-count">0 件</span><span>保存すると反映されます</span><button class="btn" id="ex-clear" type="button">すべて削除</button></div>
+        <p class="hint">ここに書いた局は完全に無視します。RF・APRS-IS どちらの受信もなかったことにし (一覧・メッセージ・DX・IS への転送・デジピートの対象外)、その局宛のメッセージも送りません。JA1ABC は全 SSID、JA1ABC-9 はその SSID のみ、JA3* は前方一致です。</p></div></div>
+
+    <div class="card"><h2>吐き出し局数の制限</h2>
+      <p class="hint" style="margin:0 0 10px">すべての吐き出しルールの合計で、直近の時間内に吐き出した局数を数えて制御します（同じ局は1局）。</p>
+      <div class="three">
+        <label class="f">1分間の上限（局）<input type="number" id="rl-1" min="1" max="100"></label>
+        <label class="f">2分間の上限（局）<input type="number" id="rl-2" min="1" max="100"></label>
+        <label class="f">3分間の上限（局）<input type="number" id="rl-3" min="1" max="100"></label></div>
+      <p class="hint" style="margin-top:10px">1分間・2分間の上限に達したら、枠が空くまで待ちます。<b>3分間の上限に達したら、その後3分間は吐き出しを休止</b>します。</p>
+      <p class="warn" id="rl-status" style="margin-top:10px">状況: -</p>
+      <div class="row"><button class="btn" id="rl-resume" type="button">休止を解除</button></div></div>
+
+
+
+
+    <div class="card"><h2>Device List</h2>
+      <p class="hint">Heard に表示する、無線機やソフトの名前です。よく使われるものは、はじめから入っています。新しい無線機など、表示されないものを、ここで追加できます（自分で追加したものが、優先されます）。</p>
+      <div class="row"><input type="text" id="dv-tocall" maxlength="12" placeholder="宛先 例 APK005 (?は任意の1文字)" required autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:160px">
+        <input type="text" id="dv-mice" maxlength="4" placeholder="Mic-E記号 例 >&amp;" autocomplete="off" spellcheck="false" style="flex:0 1 130px;min-width:100px">
+        <input type="text" id="dv-name" maxlength="40" placeholder="表示名 例 Kenwood TH-D75" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px">
+        <button class="btn" id="dv-add" type="button">追加</button></div>
+      <ul class="le-list" id="dv-list" style="max-height:260px"></ul>
+      <p class="hint">宛先とMic-E記号は、両方を登録します。同じ機種でも、パケットの形式（Mic-E かどうか）で、機種を示す場所が変わるためです。どちらの形式のパケットでも、同じ名前が出ます。宛先は、Packets に出る「局名&gt;宛先,経由:…」の、宛先の部分です（例 JA1ABC&gt;APK005,WIDE1-1:…）。Mic-E 記号は、Mic-E 形式のコメントの先頭か末尾の記号です（例 &gt;&amp;）。追加したあとは「保存して適用」を押してください。</p></div>
+    <div class="card"><h2>その他</h2>
+      <label class="f">文字のフォント (空欄＝標準)<input type="text" id="c-uiFont" list="uifont-list" autocomplete="off"></label>
+      <datalist id="uifont-list"><option value="Meiryo"><option value="Yu Gothic UI"><option value="BIZ UDPGothic"><option value="MS Gothic"><option value="Hiragino Sans"><option value="Osaka"><option value="Arial"></datalist>
+      <label class="f">受信データの保持時間 (分)<input type="number" id="c-retainMin" min="1" max="10080"></label>
+      <p class="hint">受信したパケットをこの時間保持します。アプリを再起動しても引き継がれます (既定 60 分)。</p>
+      <label class="f">ログの保存日数 (これより古い日別ログは自動で削除)<input type="number" id="c-logKeepDays" min="1" max="365"></label>
+      <label class="chk"><input type="checkbox" id="c-alertEnabled"><span><span class="t">異常を通知する (放置運用向け)</span><small>APRS-IS・TNC が指定の時間つながらない、TNC異常のとき、Statusタブとログに表示し、復旧したら知らせます</small></span></label>
+      <label class="f">異常とみなすまでの時間 (分)<input type="number" id="c-alertMin" min="1" max="120"></label>
+      <div class="subbox" id="notifybox">
+        <b>外出先への通知（メール・Discord 共通）</b>
+        <label class="chk"><input type="checkbox" id="c-nAlert"><span><span class="t">異常が起きたとき</span></span></label>
+        <label class="chk"><input type="checkbox" id="c-nRecover"><span><span class="t">復旧したとき</span></span></label>
+        <label class="chk"><input type="checkbox" id="c-nDaily"><span><span class="t">1日1回の稼働レポート</span></span></label>
+        <label class="f">レポートを送る時刻 (0〜23時)<input type="number" id="c-nHour" min="0" max="23"></label>
+        <div class="hint">下の「Discord」「メール」の、使いたい方（両方も可）をオンにしてください。iGateX は外へ公開しません。</div>
+      </div>
+      <div class="subbox" id="discordbox">
+        <label class="chk"><input type="checkbox" id="c-discEnabled"><span><span class="t">Discord に知らせる</span><small>送信元の名前は「iGateX」になります。パスワードは要りません。</small></span></label>
+        <label class="f">ウェブフックURL<input type="password" id="c-discUrl" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…"></label>
+        <div class="hint">自分の Discord サーバーの、通知を受けたいチャンネルで「チャンネルの編集」→「連携サービス」→「ウェブフック」→「新しいウェブフック」を作り、「ウェブフックURLをコピー」したものを貼り付けます。このURLを知っている人は、そのチャンネルに書き込めるので、他人には見せないでください。設定ファイルに保存されます。</div>
+        <div class="row"><button class="btn" id="b-disctest" type="button">保存してテスト送信</button><span class="hint" id="d-status"></span></div>
+      </div>
+      <div class="subbox" id="mailbox">
+        <label class="chk"><input type="checkbox" id="c-mailEnabled"><span><span class="t">メールで知らせる</span><small>自分のメールアカウントで送ります。</small></span></label>
+        <label class="f">送り先のメールアドレス<input type="email" id="c-mailTo" placeholder="you@example.com" autocomplete="off" spellcheck="false"></label>
+        <label class="f">送信に使うメールのアドレス (Gmail など)<input type="email" id="c-mailUser" placeholder="example@gmail.com" autocomplete="off" spellcheck="false"></label>
+        <label class="f">メールのパスワード (Gmail は「アプリパスワード」16文字)<input type="password" id="c-mailPass" autocomplete="new-password" placeholder="例: abcd efgh ijkl mnop"></label>
+        <div class="hint">入力した内容は、このパソコンの設定ファイルにだけ保存し、メールを送るためのサーバー以外には送りません。Gmail は、Google アカウントの「セキュリティ」→「2段階認証プロセス」→「アプリ パスワード」で作ります（普段のパスワードではなく、いつでも Google 側で無効にできます）。</div>
+        <details><summary>Gmail 以外のサーバーを使う</summary>
+          <label class="f">SMTP サーバー<input type="text" id="c-mailHost" placeholder="smtp.gmail.com" autocomplete="off" spellcheck="false"></label>
+          <label class="f">ポート (465 または 587)<input type="number" id="c-mailPort" min="1" max="65535"></label>
+        </details>
+        <div class="row"><button class="btn" id="b-mailtest" type="button">保存してテスト送信</button><span class="hint" id="m-status"></span></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="c-logEnabled"><span><span class="t">パケットをログファイル (logs フォルダ) に保存</span><small>設定ファイルと同じ場所の logs フォルダに、日ごとのファイルで保存します。30日より古いものは自動で削除します。</small></span></label>
+      <label class="f">Web UI 待ち受け (再起動後に有効)<input type="text" id="c-listen" placeholder="127.0.0.1:8082" autocomplete="off" spellcheck="false"></label>
+      <label class="chk"><input type="checkbox" id="c-lan"> iPhoneなど、同じWi-Fiの別の端末から見られるようにする（再起動後に有効）</label>
+      <div id="lanbox" class="hint" style="display:none"></div>
+      <p class="hint">127.0.0.1 は、このPCだけから開けます。0.0.0.0 などにすると同じネットワークの他の端末からも開けます（その場合は起動時に表示されるトークン付きURLが必要です）。</p></div>
+
+    </div>
+    <div class="col">
+    <div class="card"><h2>APRS-IS</h2>
+      <label class="chk"><input type="checkbox" id="c-isAutoConnect"><span><span class="t">起動時に自動で APRS-IS に接続する</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-rxOnly"><span><span class="t">受信専用</span><small>APRS-ISへは受信のみで接続します（Validation Number -1）。インターネットへの中継・送信はしません。</small></span></label>
+      <div id="svbox"></div>
+      <p class="hint">日本の局はふつう、この5サーバーのどれかに接続します。ポートは <b>14579</b>＝日本の局だけ（フィルターは効きません）、<b>14580</b>＝フィルターを自分で指定できる（下の「フィルター」が空欄なら日本の局）、<b>10152</b>＝全世界（フィルター空欄だと全世界の局が流れてくるので重くなります）。主→副→予備の順に、つながらないときは次へ切り替えます。</p>
+      <p class="hint">主につながらないときは副、副もだめなときは予備に自動で切り替えます。接続が切れたときは、また主から順に試します。複数のサーバーに同時にはつながません。</p>
+      <label class="f">フィルター<input type="text" id="c-filter" placeholder="空欄＝サーバーの標準（T2サーバーの14579/14580なら日本の局）" autocomplete="off" spellcheck="false"></label>
+      <p class="hint">例: m/50 (自局から半径50km)、r/35.68/139.76/100、b/JA1XXX* など</p>
+      <div class="row"><button class="btn pri" id="b-iconnect" type="button">APRS-ISに接続</button><button class="btn" id="b-idisc" type="button">切断</button></div>
+      <p class="hint" id="is-text"></p></div>
+
+    <div class="card"><h2>TNC (RF)</h2>
+      <label class="f">接続方式<select id="c-ttype"><option value="none">未使用</option><option value="serial">KISS シリアル (USB / Bluetooth)</option><option value="tcp">KISS-TCP</option><option value="agw">AGWPE (TCP)</option></select></label>
+      <div class="two"><label class="f">検出されたポート<select id="c-tsel"><option value="">（選択してください）</option></select></label><label class="f">速度<input type="number" id="c-tbaud"></label></div>
+      <label class="f">ポート（手入力も可）<input type="text" id="c-tpath" placeholder="COM5" autocomplete="off" spellcheck="false"></label>
+      <div class="two"><label class="f">TCPホスト<input type="text" id="c-thost"></label><label class="f">TCPポート<input type="number" id="c-tport"></label></div>
+      <label class="f">AGWPE 無線ポート（0＝1番目）<input type="number" id="c-tagwp" min="0" max="15"></label>
+      <div hidden><div class="le-t" style="margin-top:8px">このTNCの役割</div>
+      <label class="chk"><input type="checkbox" id="c-tgate"><span><span class="t">吐き出し（IS→RF）</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-tbeacon"><span><span class="t">ビーコン・応答</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-tdigi"><span><span class="t">デジピート</span></span></label></div>
+      <div class="row"><button class="btn" id="b-ports" type="button">ポート再検索</button></div>
+      <label class="f">手順のプリセット<select id="c-tpreset"><option value="ui">標準（^M, HB 9600, KISS ON, RESTART）</option><option value="custom">カスタム</option></select></label>
+      <label class="f">KISS 移行コマンド (1行1コマンド・任意)<textarea id="c-tcmd" rows="3" placeholder="TN 2,0"></textarea></label>
+      <p class="hint">開始コマンドは、無線機の取扱説明書に合わせて入力します（例: <code>TN 2,0</code>、または <code>^M</code>・<code>HB 9600</code>・<code>KISS ON</code>・<code>RESTART</code> を4行で入力。<code>^M</code>＝Enter(CR)などのキャレット表記が使えます。最大8行）。</p>
+      <div class="le-t" style="margin-top:8px">KISS パラメータ（接続のたびに TNC へ送ります）</div>
+      <div class="two"><label class="f">Tx Delay (×10ms, 0=送らない)<input type="number" id="c-ttxd" min="0" max="255"></label><label class="f">Tx Tail (×10ms)<input type="number" id="c-ttail" min="0" max="255"></label></div>
+      <div class="two"><label class="f">Slot Time (×10ms)<input type="number" id="c-tslot" min="0" max="255"></label><label class="f">Persist (0〜255)<input type="number" id="c-tpers" min="0" max="255"></label></div>
+      <label class="chk"><input type="checkbox" id="c-tfdup"><span><span class="t">Full Dup（全二重）</span></span></label>
+      <p class="hint">Tx Delay=送信前の待ち（20 = 200ms）、Slot Time=チャンネルが空いているか確かめる間隔（10 = 100ms）、Persist=空いているとき送り出す確率（64 ≒ 25%、値が大きいほど待たずに送る）です。送信が遅れるときは、Persist を大きく、Slot Time を小さくすると早くなりますが、ほかの局と衝突しやすくなります。</p>
+      <p class="hint">送信の前に電波を出しておく時間です。受信側が最初を取りこぼすときは長くします（10ms単位）。TNCへ接続するたびに送ります。</p>
+      <label class="chk"><input type="checkbox" id="c-tkiss"><span><span class="t">接続時にKISS開始コマンドを送る</span><small>シリアル接続のとき、上のコマンドをTNCへ送ります。</small></span></label>
+      <label class="chk"><input type="checkbox" id="c-tkexit"><span><span class="t">停止時にKISSを終了する</span><small>ソフトを止めるとき、本体を通常モードへ戻します。オフにすると本体はKISSのまま残り、再接続のときに本体を操作する必要がなくなります（このとき接続しても開始コマンドは送りません。本体を再起動してKISSが消えたときは「KISS再開始」を押します）。</small></span></label>
+      <label class="chk"><input type="checkbox" id="c-tauto"><span><span class="t">起動時に自動でTNCへ接続する</span></span></label>
+      <label class="f">生存確認の間隔（分, 0=しない）<input type="number" id="c-tkeep" min="0" max="60"></label>
+      <p class="hint">受信が静かな間も、無害なKISS設定(TXDELAY)を定期的に書き込み、無線機とのUSBのやりとりを止めないようにします(既定2分)。同時に、書き込みが詰まっていないか調べます。詰まったときは自動で再接続し、異常として通知します。</p>
+      <label class="f">受信が途絶えたと判断する時間（分, 0=見張らない）<input type="number" id="c-tstall" min="0" max="240"></label>
+      <label class="chk"><input type="checkbox" id="c-trestart"><span><span class="t">受信が途絶えたら自動で復旧する（既定はオフ。受信が静かなだけで動かすと無線機が固まることがあるため）</span><small>KISSを終了→開始コマンドの送り直し（開始コマンドを使わない設定のときは再接続）をします。ポートが消えた場合は、この設定に関係なく自動で再接続します。</small></span></label>
+      <p class="hint" id="tncdiag" style="white-space:pre-wrap;overflow-wrap:anywhere">受信状況: -</p>
+      <p class="warn" id="tnc-state"><span class="dot" id="tc-dot" style="display:inline-block;vertical-align:middle;margin-right:6px"></span><span id="tc-text">状態: -</span></p>
+      <div class="row"><button class="btn pri" id="b-tconnect" type="button">TNCに接続</button><button class="btn" id="b-tdisc" type="button">切断</button><button class="btn" id="b-kiss" type="button">KISSを再開始</button></div>
+      <p class="hint">「TNCに接続」は、このカードのTNC設定だけを保存して接続します。無線機は開始コマンドを受けてKISSモードに入ります（本体にKISSのアイコンが出ます）。COMポートは、デバイスマネージャーの「ポート (COM と LPT)」で確認できます。Bluetoothの無線機は、Windowsでペアリングすると COM ポートが追加されます。</p></div>
+    <div class="card"><h2>D-PRS</h2>
+      <label class="chk"><input type="checkbox" id="c-dprs"><span><span class="t">D-PRS を受信して、APRS-IS へ送る（受信のみ）</span><small>D-STAR 無線機（ID-51、TH-D75 など）のデータポートから D-PRS（GPS-A）を受け取り、CRC を検査して、APRS-IS へ送ります。GPS モード（$GPRMC / $GPGGA ＋メッセージ行）も変換して送ります。Heard・Packets にも出ます。無線機へは何も送りません。</small></span></label>
+      <label class="chk"><input type="checkbox" id="c-dconc"><span><span class="t">通常の APRS も同時に動かす</span><small>オフ（既定）: D-PRS がオンの間、通常の APRS は止まります。オン: 通常の APRS と D-PRS を、別々の無線機（別のポート）・別々の APRS-IS 接続で、同時に動かします。</small></span></label>
+      <div class="two"><label class="f">検出されたポート<select id="c-dsel"><option value="">（選択してください）</option></select></label><label class="f">速度<select id="c-dbaud"><option>1200</option><option>2400</option><option>4800</option><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label></div>
+      <label class="f">ポート（手入力も可）<input type="text" id="c-dpath" placeholder="COM5" autocomplete="off" spellcheck="false"></label>
+      <p class="hint">無線機側は、D-STAR（DV モード）で、受信したデータを USB / データ端子へ出す設定にします。速度は、無線機の設定と合わせます（DPRS Interface で 9600 を使っている例があります）。「通常の APRS も同時に動かす」がオフのとき、D-PRS をオンにすると、通常の APRS（APRS-IS、TNC、自局、デジピート、IS→RF など）は止まります。同時に動かすときは、通常の TNC と D-PRS に、別のポートを指定してください。変更は「保存して適用」で反映されます。</p>
+      <div class="two"><label class="f">コールサイン（SSID の「-I」は自動で付きます）<input type="text" id="c-dcall" placeholder="JA1XXX" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><label class="f">APRS-IS Validation Number<input type="password" id="c-dpass" autocomplete="new-password"></label></div>
+      <p class="hint">サーバー: <b>d-prs.d-star.info:14580</b>（D-PRS 専用。固定です）</p>
+      <div class="le-t" style="margin-top:10px">自局の位置とビーコン（D-PRS 用。シンボルは D-STAR ゲートウェイ）</div>
+      <div class="two"><label class="f">緯度<input type="text" id="c-dlat" autocomplete="off"></label><label class="f">経度<input type="text" id="c-dlon" autocomplete="off"></label></div>
+      <div class="two"><label class="f">コメント<input type="text" id="c-dcom" maxlength="43"></label><label class="f">ビーコン間隔（分, 0=送らない）<input type="number" id="c-dbm" min="0" max="1440"></label></div>
+      <p class="hint" id="dprs-id"></p>
+      <p class="hint" id="dprs-text" style="white-space:pre-wrap;overflow-wrap:anywhere">D-PRS: オフ</p></div>
+
+    <div class="card"><h2>APRS-IS → RF 吐き出しルール</h2>
+      <p class="warn">他局のパケットをRFへ出すと、電波の混雑や重複の原因になります。条件を絞って使ってください。「RF送信を許可」がONのときだけ送出されます。</p>
+      <label class="f">ルール名<input type="text" id="r-name" maxlength="20" placeholder="例 広島の局"></label>
+      <div class="le"><div class="le-t">コールサイン一覧（* ? が使えます。複数をまとめて貼り付けて追加もできます）</div>
+        <div class="row"><input type="text" id="r-calls-in" placeholder="コールサインを入力して Enter（例 JA1ABC-9 / JA6*）" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="r-calls-add" type="button">追加</button></div>
+        <ul class="le-list" id="r-calls-list"></ul>
+        <div class="le-foot"><span id="r-calls-count">0 件</span><span>選んだ局のみRFへ出します</span><button class="btn" id="r-calls-clear" type="button">すべて削除</button></div></div>
+      <div class="le"><div class="le-t">Mic-E メッセージ種別（APRS の Destination: In Service など。選んだ種別のどれかに当てはまる局が対象）</div>
+        <div class="chips" id="r-mice"></div>
+        <p class="hint">Mic-E（無線機から送る移動局）の宛先に入っているメッセージです。未選択＝問いません。</p></div>
+      <div class="le"><div class="le-t">シンボル（局のアイコン。選んだもののどれかに当てはまる局が対象）</div>
+        <input type="text" id="r-symq" placeholder="名前や文字で絞り込み（例: 車、ヘリ、&gt;）" autocomplete="off" spellcheck="false" style="margin-bottom:6px">
+        <div class="symlist" id="r-sym"></div>
+        <p class="hint"><span id="r-symn">選択中 0 件</span>　<a href="#" id="r-symclr">全部外す</a>　未選択＝問いません。チェックしたもののどれかに当てはまる局が対象です。代替テーブル(\\)のシンボルは、オーバーレイ文字つきの局も含みます。</p></div>
+      <div class="two"><label class="f">移動中のみ（速度 km/h 以上, 0=問わない）<input type="number" id="r-speed" value="0" min="0" max="500"></label>
+        <label class="f">パケット種別<select id="r-type"><option value="any">すべて</option><option value="position">位置</option><option value="status">ステータス</option><option value="weather">気象</option></select></label></div>
+      <p class="hint" style="margin-top:4px">速度の情報がないパケットは「対象に含めます」。</p>
+      <label class="f">RF経路（空欄＝ゲートのRFパス）<input type="text" id="r-path" placeholder="例 WIDE1-1" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <label class="chk"><input type="checkbox" id="r-enabled" checked><span><span class="t">このルールを有効にする</span><small>指定した条件（コールサイン・Mic-E・シンボル・速度）すべてに当てはまる局だけが対象です（AND）。同じ局の再送出に間隔の制限はありません。</small></span></label>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="r-save" type="button">ルールを保存</button><button class="btn" id="r-del" type="button">削除</button><button class="btn" id="r-clear" type="button">新規入力</button></div>
+      <p class="hint">コールサインを指定したルールは、APRS-ISのフィルタ（b/）へ自動で追加されます。T2サーバー（ポート14579/14580）で「フィルタ」を空にしていれば、日本の局だけがすでに流れてくるので範囲指定は不要で、コールサインのないルールもそのまま使えます。すでにRFで聞こえている局は出しません。吐き出しの局数は上の「吐き出し局数の制限」で制御されます。</p>
+      <table><thead><tr><th>名前</th><th>条件</th><th>状態</th></tr></thead><tbody id="rules"></tbody></table></div>
+    </div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>iGateX について</h2>
+      <p class="hint">UI-View32 の機能を参考に、IGate として必要最小限の機能に絞って作ったソフトです。無線機を接続してのテストは行っていません。不具合があるときは <b>iGateX@wfz.jp</b> までご連絡ください。</p></div>
+    <button class="btn pri" id="b-save">保存して適用</button>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hhmm = (t) => new Date(t).toLocaleTimeString('ja-JP', { hour12: false });
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.display = 'none'), 3000); }
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  const j = await r.json(); if (j.ok === false) throw new Error(j.error || '失敗'); return j;
+}
+
+// ---- タブ ----
+$('nav').onclick = (e) => {
+  const t = e.target.dataset.t; if (!t) return;
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b === e.target));
+  const sec = t === 'set2' ? 'set' : t;
+  if (t === 'set' || t === 'set2') { try { switchProfile(t === 'set2' ? 2 : 1); } catch { /* 初期化前 */ } }
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === 's-' + sec));
+  if (t === 'dash') pollDash();
+};
+
+const color = (m) => (m === 'rf' ? 'var(--rf)' : 'var(--is)');
+
+
+
+
+// ---- iPhone等から見る (LAN公開) ----
+$('c-lan').addEventListener('change', () => {
+  const m = /^(?:(.*):)?(\d+)$/.exec($('c-listen').value.trim() || '127.0.0.1:8082'); const port = m ? m[2] : '8082';
+  $('c-listen').value = ($('c-lan').checked ? '0.0.0.0:' : '127.0.0.1:') + port;
+});
+function syncLan(cfgListen, lan) {
+  const host = (/^(.*):\d+$/.exec(String(cfgListen || '')) || [])[1] || '127.0.0.1';
+  $('c-lan').checked = !['127.0.0.1', 'localhost', '::1'].includes(host);
+  const box = $('lanbox'); box.textContent = '';
+  if (lan && lan.on && lan.urls && lan.urls.length) {
+    box.style.display = '';
+    const p = document.createElement('div'); p.textContent = '今、iPhoneで開けるURL（このURLを知っている端末は、設定変更・送信ができます。自宅など信頼できるWi-Fiだけで使ってください）:'; box.appendChild(p);
+    lan.urls.forEach((u) => { const a = document.createElement('input'); a.type = 'text'; a.readOnly = true; a.value = u; a.style.width = '100%'; a.onclick = () => a.select(); box.appendChild(a); });
+    const q = document.createElement('div'); q.textContent = 'iPhoneの Safari で開き、共有ボタン →「ホーム画面に追加」で、アプリのように使えます。'; box.appendChild(q);
+  } else if ($('c-lan').checked) { box.style.display = ''; box.textContent = '保存して、iGateXを再起動すると、ここに iPhone で開くURLが出ます。'; }
+  else box.style.display = 'none';
+}
+
+
+// ---- オブジェクト (プルダウンで選び、内容を見て、保存・送信・有効/無効・削除) ----
+let objects = [];
+const NEW_OBJ = '__new__';
+const objKey = (t, c) => (t === '/' ? '/' : '\\') + c;
+function objIcon(t, c) {
+  const hit = ((lastMeta && lastMeta.symbols) || []).find((x) => x.key === objKey(t, c));
+  return hit ? (hit.icon || '▫️') + (/^[0-9A-Z]$/.test(t) ? t : '') : '❓';
+}
+function buildObjSym() {
+  if (!lastMeta) return;
+  const sel = $('o-symSel'); sel.textContent = '';
+  [['/', '主テーブル ( / )'], ['\\', '代替テーブル ( \\ ・オーバーレイ可)']].forEach(([tb, nm]) => {
+    const g = document.createElement('optgroup'); g.label = nm;
+    lastMeta.symbols.filter((x) => x.table === tb && x.std).forEach((x) => { const o = document.createElement('option'); o.value = x.key; o.textContent = `${x.icon || '▫️'} ${x.label}  [${x.key}]`; g.appendChild(o); });
+    sel.appendChild(g);
+  });
+  const ov = $('o-symOvl'); ov.textContent = ''; const n0 = document.createElement('option'); n0.value = ''; n0.textContent = 'なし'; ov.appendChild(n0);
+  [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].forEach((ch) => { const o = document.createElement('option'); o.value = ch; o.textContent = ch; ov.appendChild(o); });
+  $('o-symSel').value = '/-'; objSymShow();
+}
+function objSym() { const k = $('o-symSel').value || '/-'; return { table: k[0] === '/' ? '/' : ($('o-symOvl').value || '\\'), code: k[1] }; }
+function objSymShow() { const s = objSym(); $('o-symicon').textContent = objIcon(s.table, s.code); $('o-symovl-w').style.display = ($('o-symSel').value || '/')[0] === '\\' ? '' : 'none'; }
+$('o-symSel').addEventListener('change', objSymShow); $('o-symOvl').addEventListener('change', objSymShow);
+let objCur = NEW_OBJ; // 選択中 (元の名前 / 新規)
+function objFill(o) { // o が無ければ「新規」の空の入力欄
+  $('o-name').value = o ? o.name : ''; $('o-lat').value = o ? coordFmt(o.lat, true) : ''; $('o-lon').value = o ? coordFmt(o.lon, false) : ''; $('o-comment').value = o ? (o.comment || '') : '';
+  $('o-symSel').value = o ? objKey(o.symbolTable, o.symbolCode) : '/-'; $('o-symOvl').value = o && /^[0-9A-Z]$/.test(o.symbolTable) ? o.symbolTable : '';
+  objSymShow(); objButtons();
+}
+function objCurObj() { return objects.find((x) => x.name === objCur); }
+function objButtons() {
+  const o = objCurObj();
+  $('o-toggle').textContent = o && o.enabled ? '無効にする' : '有効にする';
+  $('o-send').disabled = $('o-toggle').disabled = $('o-del').disabled = !o;
+  $('o-state').textContent = !o ? '新規: 内容を入力して「保存」を押してください。' :
+    `${o.enabled ? '有効 (自局ビーコンの後に続けて送ります)' : '無効 (続けて送りません)'}　${o.onAir ? '送信済み' : '未送信'}　${o.lastSent ? `最後の送信: ${new Date(o.lastSent).toLocaleString('ja-JP', { hour12: false })} (${o.lastResult || ''})` : ''}`;
+}
+function objPickBuild(select) {
+  const sel = $('o-pick'); sel.textContent = '';
+  const n = document.createElement('option'); n.value = NEW_OBJ; n.textContent = '＋ 新規（自由に入力）'; sel.appendChild(n);
+  objects.forEach((o) => { const op = document.createElement('option'); op.value = o.name; op.textContent = `${objIcon(o.symbolTable, o.symbolCode)} ${o.name}${o.enabled ? '  [有効]' : ''}`; sel.appendChild(op); });
+  objCur = objects.some((x) => x.name === select) ? select : NEW_OBJ; sel.value = objCur;
+  objFill(objCurObj() || null);
+}
+$('o-pick').addEventListener('change', () => { objCur = $('o-pick').value; objFill(objCurObj() || null); });
+function objForm() { const s = objSym(); return { name: $('o-name').value.trim(), lat: coordParse($('o-lat').value, true), lon: coordParse($('o-lon').value, false), symbolTable: s.table, symbolCode: s.code, comment: $('o-comment').value, oldName: objCur === NEW_OBJ ? undefined : objCur }; }
+async function objDo(fn) { try { await fn(); } catch (e) { toast(e.message); } }
+$('o-save').onclick = () => objDo(async () => { const f = objForm(); const r = await api('/api/object/save', f); objects = r.objects; objPickBuild(f.name); toast('保存しました'); });
+$('o-send').onclick = () => objDo(async () => { const r = await api('/api/object/send', { name: objCur }); objects = r.objects; objPickBuild(objCur); toast(`送信: インターネット ${r.result.is} / RF ${r.result.rf}`); });
+$('o-toggle').onclick = () => objDo(async () => {
+  const o = objCurObj(); const r = await api(o.enabled ? '/api/object/disable' : '/api/object/enable', { name: objCur }); objects = r.objects; objPickBuild(objCur);
+  toast(o.enabled ? '無効にしました (続けて送るのを止めました)' : '有効にしました (次の自局ビーコンの後から、続けて送ります)');
+});
+$('o-del').onclick = () => objDo(async () => {
+  const o = objCurObj(); if (!confirm(`「${o.name}」を削除します` + (o.onAir ? '\n(送信済みなので、取り消し(Kill)のパケットも送ります)' : ''))) return;
+  const r = await api('/api/object/delete', { name: objCur }); objects = r.objects; objPickBuild(NEW_OBJ); toast(r.result ? `取り消しを送りました: インターネット ${r.result.is} / RF ${r.result.rf}` : '削除しました');
+});
+async function loadObjects() { try { objects = (await api('/api/objects')).objects; objPickBuild(objCur); } catch { /* 無視 */ } }
+document.querySelector('nav button[data-t="obj"]').addEventListener('click', loadObjects);
+
+// ---- 初回セットアップの案内 (必要な設定が済むと自動で消える) ----
+let curCfg = null;
+function goTab(t) { const b = document.querySelector(`nav button[data-t="${t}"]`); if (b) b.click(); }
+function renderSetup() {
+  const el = $('setup'); if (!el || !curCfg) return;
+  const c = curCfg, tn = c.tnc || {};
+  const okCall = !!(c.callsign && /^[A-Z0-9]{3,}/i.test(c.callsign));
+  const okPort = tn.type === 'tcp' ? !!tn.host : !!tn.path;
+  const okConn = !!(lastStatus && lastStatus.is.state === 'connected' && lastStatus.tnc.state === 'connected');
+  let closed = false; try { closed = localStorage.getItem('setupClosed') === '1'; } catch { /* 保存できない環境では毎回出す */ }
+  if (closed || (okCall && okPort && okConn)) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.textContent = '';
+  const h = document.createElement('h3'); h.textContent = 'はじめに（3ステップ）'; el.appendChild(h);
+  const x = document.createElement('button'); x.className = 'setup-x'; x.type = 'button'; x.textContent = '閉じる'; x.title = '今後は表示しません'; x.onclick = () => { try { localStorage.setItem('setupClosed', '1'); } catch { /* ignore */ } el.style.display = 'none'; }; el.appendChild(x);
+  const ol = document.createElement('ol');
+  [[okCall, '自局のコールサインを入れる', 'Settings の「自局」に入力して保存します', '自局を開く'], [okPort, '無線機のポートを選ぶ', 'Settings の TNC (RF) で、検出されたポートを選びます', 'TNCを開く'], [okConn, 'つなぐ', 'APRS-IS と TNC の両方が「接続中」になれば完了です', '状態を見る']].forEach(([ok, t, sub, bt], i) => {
+    const li = document.createElement('li'); if (ok) li.className = 'done';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = ok ? '✓' : String(i + 1);
+    const tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = t; const sm = document.createElement('small'); sm.textContent = sub; tx.appendChild(sm);
+    li.append(n, tx);
+    if (!ok && i < 2) { const b = document.createElement('button'); b.className = 'btn pri'; b.textContent = bt; b.onclick = () => { goTab('set'); if (window.setPick) window.setPick(i === 0 ? 'My Station' : 'TNC (RF)'); }; li.appendChild(b); }
+    ol.appendChild(li);
+  });
+  el.appendChild(ol);
+}
+
+// ---- 状態タブ(放置運用の見張り用) ----
+const fmtAgo = (t) => { if (!t) return 'まだありません'; const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s}秒前` : s < 3600 ? `${Math.floor(s / 60)}分前` : s < 86400 ? `${Math.floor(s / 3600)}時間${Math.floor(s % 3600 / 60)}分前` : `${Math.floor(s / 86400)}日前`; };
+const fmtDur = (ms) => { const m = Math.floor(ms / 60000); return m < 60 ? `${m}分` : m < 1440 ? `${Math.floor(m / 60)}時間${m % 60}分` : `${Math.floor(m / 1440)}日${Math.floor(m % 1440 / 60)}時間`; };
+function renderDash(d) {
+  if (!d) return;
+  const st = d.status, h = d.health, s = d.stats, t = d.tnc, off = h.now - Date.now();
+  const cards = [];
+  const stCls = (x) => (x.state === 'connected' ? 'ok' : x.state === 'connecting' ? 'warn' : 'bad');
+  const stTxt = (x) => ({ connected: '接続中', connecting: '接続試行中', off: '未接続' }[x.state] || x.state);
+  cards.push([`APRS-IS`, stTxt(st.is), stCls(st.is), st.is.note || '']);
+  const tcls = st.tnc.state !== 'connected' ? stCls(st.tnc) : t.health === 'error' ? 'bad' : t.health === 'quiet' ? 'warn' : 'ok';
+  cards.push(['TNC', st.tnc.state !== 'connected' ? stTxt(st.tnc) : t.health === 'error' ? '異常' : t.health === 'quiet' ? '接続中 (受信なし)' : '接続中', tcls, st.tnc.state === 'connected' ? (t.healthText || '') : (st.tnc.note || '')]);
+  cards.push(['RF→IS 中継', String(s.rfToIs), '', `IS→RF ${s.isToRf} / デジピート ${s.digipeated || 0}`]);
+  cards.push(['RF送信', String(t.txFrames), t.txStuck ? 'warn' : '', (t.txStuck ? `詰まり ${t.txStuck} 回 / ` : '') + `生存確認 ${t.keepSent || 0} 回`]);
+  if (d.net && d.net.online === false) cards.push(['PCのネット', '切断', 'bad', 'ネットが戻るまで待機します']);
+
+  { // ひと目で分かる状態
+    const bad = [], warn = [];
+    if (st.is.state !== 'connected') bad.push('APRS-ISにつながっていません');
+    if (st.tnc.state !== 'connected') bad.push('無線機(TNC)につながっていません');
+    else if (t.health === 'error') bad.push('無線機(TNC)に異常があります: ' + (t.healthText || ''));
+    else if (t.health === 'quiet') warn.push('無線機からの受信が、しばらくありません');
+    h.alerts.forEach((a) => { if (!bad.includes(a.text)) bad.push(a.text); });
+    const lvl = bad.length ? 'bad' : warn.length ? 'warn' : 'ok';
+    const he = $('hero'); he.className = 'hero ' + lvl;
+    $('h-beat').textContent = lvl === 'ok' ? '✓' : lvl === 'warn' ? '…' : '!';
+    $('h-title').textContent = lvl === 'ok' ? '運用中 · 正常' : lvl === 'warn' ? '運用中 · 静かです' : '要確認';
+    $('h-sub').textContent = (bad.concat(warn)).join('\n') || 'APRS-IS と無線機の両方につながっています。このまま放置して大丈夫です。';
+    $('h-meta').innerHTML = '';
+    const m = $('h-meta');
+    [['稼働', fmtDur(h.now - h.startedAt)], ['最後のRF受信', fmtAgo(h.lastRx.rf && h.lastRx.rf - off)], ['最後のIS受信', fmtAgo(h.lastRx.is && h.lastRx.is - off)], ['スリープ防止', h.keepAwake ? '有効' : '無効']].forEach(([k, v]) => { const d = document.createElement('div'); d.append(k + '  '); const b = document.createElement('b'); b.textContent = v; d.appendChild(b); m.appendChild(d); });
+    document.title = (lvl === 'ok' ? '' : lvl === 'warn' ? '△ ' : '⚠ ') + 'iGateX';
+  }
+  const g = $('dgrid'); g.textContent = '';
+  cards.forEach(([k, v, c, sub]) => { const e = document.createElement('div'); e.className = 'dc ' + c; const a = document.createElement('div'); a.className = 'k'; a.textContent = k; const b = document.createElement('div'); b.className = 'v'; b.textContent = v; const x = document.createElement('div'); x.className = 's'; x.textContent = sub; e.append(a, b, x); g.appendChild(e); });
+  if (d.version) { const v = $('ver'); v.textContent = 'Ver.' + String(d.version).replace(/\.0$/, ''); v.style.display = ''; }
+  const ub = $('updbox'); ub.style.display = d.update ? '' : 'none'; if (d.update) { const t = $('updtxt'); t.textContent = ''; t.append(`今の版より新しい ${d.update.latest} が公開されています。 `); const a = document.createElement('a'); a.href = d.update.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'ダウンロードページを開く'; t.appendChild(a); }
+  const ab = $('alertbox'); ab.style.display = h.alerts.length ? '' : 'none'; $('alerts').textContent = h.alerts.map((a) => `${a.text} (${fmtAgo(a.since - off)}から)`).join('\n'); $('alerts').style.whiteSpace = 'pre-wrap';
+  $('diagnote').textContent = h.diagPath ? `送信トラブルの診断ログ: ${h.diagPath} (状態が変わったときと10分ごとに記録。送信が止まったら、このファイルを渡してください)` : '';
+  try { renderSetup(); } catch { /* ignore */ }
+  $('events').textContent = h.events.slice().reverse().map((e) => `${new Date(e.t).toLocaleTimeString('ja-JP')}  ${e.text}`).join('\n') || '(まだありません)';
+}
+async function pollDash() { try { const r = await fetch('/api/health'); renderDash(await r.json()); } catch { /* 次回 */ } }
+setInterval(() => { if (document.querySelector('section#s-dash.on')) pollDash(); }, 5000);
+
+// ---- パケットモニター ----
+const pk = []; const openIds = new Set(); let renderT = null;
+const TYPE_JA = { position: '位置', message: 'メッセージ', status: 'ステータス', weather: '気象', telemetry: 'テレメトリ', query: 'クエリ', 'third-party': '3rd', unknown: '不明', tx: '送信', empty: '空' };
+const typeKey = (p) => (p.dir === 'tx' ? 'tx' : p.parsed && p.parsed.object ? 'object' : p.type);
+function addPacket(p) { pk.push(p); if (pk.length > 400) pk.shift(); schedule(); if (p.gate && p.gate.rule) scheduleRuleLog(); }
+let ruleLogTimer = 0;
+function scheduleRuleLog() { if (!ruleLogTimer) ruleLogTimer = setTimeout(() => { ruleLogTimer = 0; renderRuleLog(); }, 300); }
+function renderRuleLog() {
+  const tb = $('rulelog'); tb.textContent = '';
+  const rows = pk.filter((p) => p.gate && p.gate.rule).slice(-10).reverse();
+  rows.forEach((p) => {
+    const tr = document.createElement('tr');
+    const who = p.parsed && p.parsed.object ? `${p.src} (${p.parsed.object})` : p.src;
+    [hhmm(p.t), who, p.gate.ok ? `送出: ${p.gate.label}` : `見送り: ${p.gate.reason}`].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 2) td.style.color = p.gate.ok ? 'var(--ok, #1a7f37)' : 'var(--mut)'; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  if (!rows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 3; td.className = 'hint'; td.textContent = 'まだありません（条件に当てはまる局を受信すると表示されます）'; tr.appendChild(td); tb.appendChild(tr); }
+}
+function schedule() { if ($('f-pause').checked || renderT) return; renderT = setTimeout(() => { renderT = null; renderLog(); }, 120); }
+function matches(p) {
+  if (!$('f-' + p.dir).checked) return false;
+  const ft = $('f-type').value, k = typeKey(p);
+  if (ft !== 'all') { if (ft === 'other') { if (['position', 'object', 'message', 'status'].includes(k)) return false; } else if (k !== ft) return false; }
+  const q = $('f-q').value.trim().toLowerCase();
+  return !q || String(p.raw).toLowerCase().includes(q);
+}
+function detailText(p) {
+  const r = p.parsed || {}, L = [];
+  L.push(`送信元 ${p.src || '-'} → 宛先 ${p.dest || '-'}`);
+  if (r.object) L.push(`オブジェクト ${r.object} (${r.alive === false ? '削除' : '有効'})`);
+  if (Number.isFinite(r.lat)) L.push(`位置 ${coordFmt(r.lat, true)} ${coordFmt(r.lon, false)}  シンボル ${r.table || ''}${r.code || ''}${r.micE ? '  (Mic-E)' : ''}`);
+  if (r.micE && r.miceMessage) L.push(`Mic-E メッセージ: ${r.miceMessage}`);
+  if (r.speed || r.course) L.push(`速度 ${r.speed} kt (${(r.speed * 1.852).toFixed(0)} km/h) / 進行方向 ${r.course}°`);
+  if (r.comment) L.push(`コメント ${r.comment}`);
+  if (r.type === 'message') L.push(`メッセージ → ${r.to}: ${r.text}${r.id ? ' (ID ' + r.id + ')' : ''}${r.isAck ? ' [ACK]' : r.isRej ? ' [REJ]' : ''}`);
+  if (r.type === 'status') L.push(`ステータス: ${r.text}`);
+  if (p.gate) L.push(`ゲート: ${p.gate.ok ? (p.gate.label || '中継') : '未中継 (' + p.gate.reason + ')'}`);
+  return L.join('\n');
+}
+const tnc2On = () => !!(tncCfg[2] && tncCfg[2].type && tncCfg[2].type !== 'none');
+const call2 = () => String(curN === 2 ? $('c-callsign').value : (prof[2] && prof[2].callsign) || '').trim();
+const rlForm = () => ({ min1: $('rl-1').value, min2: $('rl-2').value, min3: $('rl-3').value });
+function fillRl(r) { r = r || {}; $('rl-1').value = r.min1 ?? 6; $('rl-2').value = r.min2 ?? 10; $('rl-3').value = r.min3 ?? 15; }
+// ---- TNC1 / TNC2 の、独立した設定 (自局・APRS-IS・デジピーター・吐き出し・TNC) ----
+const rulesCfg = [null, [], []], rateCfg = [null, {}, {}], rateSt = [null, null, null], prof = [null, {}, {}];
+const PF = ['callsign', 'filter', 'lat', 'lon', 'symbolTable', 'symbolCode', 'comment', 'beaconIsMin', 'beaconRfMin', 'beaconPath', 'gatePath', 'uiFlood', 'uiTrace', 'uiLimit', 'localMin', 'dxReset', 'dxUnit'];
+const PB = ['dxIs', 'dxRf', 'isAutoConnect', 'digipeat', 'rxOnly', 'gateRfToIs', 'gateIsToRf', 'txEnabled'];
+function svOf(q) {
+  const sv = (q.isServers && q.isServers.some(Boolean)) ? q.isServers : [`${q.isHost}:${q.isPort}`, '', ''];
+  const svv = [sv[0] || 'hakata.aprs2.net:14580', sv[1] || '', sv[2] || ''];
+  if (!svv[1]) svv[1] = /^fukuoka\./i.test(svv[0]) ? 'hakata.aprs2.net:14580' : 'fukuoka.aprs2.net:14580'; // 主と副は必須。空のときは別々の標準サーバー
+  return svv;
+}
+function profFromCfg(c, n) {
+  const q = n === 1 ? c : (c.station2 || {}), o = {}, noPos = n === 2 && !q.lat && !q.lon;
+  PF.forEach((k) => { o[k] = k === 'lat' ? (noPos ? '' : coordFmt(q.lat, true)) : k === 'lon' ? (noPos ? '' : coordFmt(q.lon, false)) : (q[k] ?? ''); });
+  if (n === 2) { o.symbolTable = q.symbolTable || 'I'; o.symbolCode = q.symbolCode || '&'; }
+  PB.forEach((k) => { o[k] = !!q[k]; });
+  o.digiWide = q.digiMode === 'wide'; o.servers = svOf(q); o.excl = q.excludeCalls || []; o.phg = q.phg || {}; o.passSet = !!(n === 1 ? c.passcodeSet : q.passSet); o.pass = '';
+  return o;
+}
+function profRead() { // いま画面に出ている側の入力を、控えに戻す
+  const o = prof[curN]; if (!o) return;
+  PF.forEach((k) => { o[k] = $('c-' + k).value; }); PB.forEach((k) => { o[k] = $('c-' + k).checked; });
+  o.digiWide = $('c-digiWide').checked; o.servers = [1, 2, 3].map(getSv); o.excl = leEx.get(); o.pass = $('c-passcode').value;
+  o.phg = { enabled: $('c-phgEnabled').checked, power: $('c-phgPower').value, height: $('c-phgHeight').value, gain: $('c-phgGain').value, dir: $('c-phgDir').value, rate: $('c-phgRate').value };
+  rateCfg[curN] = rlForm(); tncCfg[curN] = tncFromForm();
+}
+function profFill(n) { // 控え → 画面
+  const o = prof[n]; if (!o) return;
+  PF.forEach((k) => { $('c-' + k).value = o[k] ?? ''; }); PB.forEach((k) => { $('c-' + k).checked = !!o[k]; });
+  if (n === 1 || !$('c-uiLimit').value) $('c-uiLimit').value = o.uiLimit || 10;
+  $('c-digiWide').checked = !!o.digiWide; o.servers.forEach((v, i) => setSv(i + 1, v)); leEx.set(o.excl || []);
+  const ph = o.phg || {}; $('c-phgEnabled').checked = !!ph.enabled; $('c-phgPower').value = ph.power ?? 5; $('c-phgHeight').value = ph.height ?? 5; $('c-phgGain').value = ph.gain ?? 5; $('c-phgDir').value = ph.dir ?? 0; $('c-phgRate').value = ph.rate ?? 1;
+  showSym(); showPhg();
+  $('c-passcode').value = o.pass || ''; $('c-passcode').placeholder = o.passSet ? '設定済み（変更時のみ入力）' : (n === 1 ? '空欄＝自動計算' : '空欄＝自動計算（TNC2のコールで）');
+  fillRl(rateCfg[n]); renderRules(rulesCfg[n]); fillTnc(tncCfg[n]); showRate(); try { showDx(); } catch { /* 初期化前 */ }
+}
+function applyProf() { // TNC2の画面では、TNC1と共通の項目 (メッセージ・Device List・D-PRS・その他) を隠す
+  const two = curN === 2, sec = $('s-set');
+  sec.classList.toggle('prof2', two);
+  const hide = ['Msg Setup', 'Device List', 'D-PRS', 'その他', 'iGateX について'];
+  document.querySelectorAll('#s-set .card').forEach((c) => { const h = c.querySelector('h2'); if (h && hide.includes(h.textContent.trim())) c.classList.toggle('only1', two); });
+  document.querySelectorAll('#s-set [data-only1]').forEach((e) => { e.style.display = two ? 'none' : ''; });
+  const b = sec.querySelector('.tabhead b'), sm = sec.querySelector('.tabhead small');
+  if (b) b.textContent = two ? 'TNC2 SetUp' : 'Settings'; if (sm) sm.textContent = two ? 'TNC2は、TNC1とは別の、自局・APRS-IS・デジピーター・吐き出し・TNCの設定です（保存内容も別です）' : '設定を変えたら「保存して適用」を押します';
+  if (window.setPick) { const on = document.querySelector('#setnav button.on'); if (on && two && hide.includes(on.textContent.trim())) window.setPick('TNC (RF)'); }
+  document.querySelectorAll('#setnav button').forEach((bt) => { bt.style.display = two && hide.includes(bt.textContent.trim()) ? 'none' : ''; });
+  $('b-iconnect').dataset.n = String(curN);
+  $('c-callsign').placeholder = two ? 'JA1XXX-5（TNC1とは別のコール-SSID）' : 'JA1XXX-10';
+  if (lastStatus) { showTncCard(lastStatus); setStatus(lastStatus); }
+  tncDiag();
+}
+function switchProfile(n) {
+  if (n === curN) { applyProf(); return; }
+  profRead(); curN = n; profFill(n); applyProf();
+}
+function rowOf(p) {
+  const w = document.createElement('div'); w.className = p.dir;
+  const d = document.createElement('div'); d.className = 'row1';
+  if (p.gate) { const g = document.createElement('span'); g.className = 'tag ' + (p.gate.ok ? 'ok' : 'ng'); g.textContent = p.gate.ok ? (p.gate.label || (p.dir === 'rf' ? '→IS' : '→RF')) : p.gate.reason; d.appendChild(g); }
+  const dr = document.createElement('span'); dr.className = 'tag dir ' + p.dir; dr.textContent = ({ rf: 'RF受信', is: 'IS受信', tx: '送信' }[p.dir] || p.dir) + (p.dir === 'rf' && p.tnc && dualOn() ? ' TNC' + p.tnc : ''); d.insertBefore(dr, d.firstChild);
+  const ty = document.createElement('span'); ty.className = 'tag ty'; ty.textContent = typeKey(p) === 'object' ? 'オブジェクト' : (TYPE_JA[typeKey(p)] || typeKey(p)); if (ty.textContent !== dr.textContent) d.appendChild(ty);
+  d.appendChild(document.createTextNode(`${hhmm(p.t)} ${p.raw}`));
+  w.appendChild(d);
+  const show = () => { const e = document.createElement('div'); e.className = 'det'; e.textContent = detailText(p); w.appendChild(e); };
+  if (openIds.has(p.id)) show();
+  d.onclick = () => { const e = w.querySelector('.det'); if (e) { e.remove(); openIds.delete(p.id); } else { show(); openIds.add(p.id); } };
+  return w;
+}
+function renderLog() {
+  const log = $('log'); log.textContent = ''; let n = 0;
+  for (let i = pk.length - 1; i >= 0 && n < 300; i--) { if (matches(pk[i])) { log.appendChild(rowOf(pk[i])); n++; } }
+  $('f-count').textContent = `${n} 件表示 / 保持 ${pk.length} 件`;
+}
+['f-rf', 'f-is', 'f-tx', 'f-type', 'f-q', 'f-pause'].forEach((id) => ($(id).oninput = $(id).onchange = () => { clearTimeout(renderT); renderT = null; renderLog(); }));
+$('f-clear').onclick = () => { pk.length = 0; openIds.clear(); renderLog(); };
+
+// ---- メッセージ ----
+const msgEls = new Map();
+function showMsgStatus(id, status, tries) {
+  const el = msgEls.get(id); if (!el) return;
+  el.textContent = { sent: `送信しました（応答待ち）`, retry: `応答がないため再送しました（${tries}回目・応答待ち）`, ack: `✓ 相手から受信確認(ACK)がありました`, rej: '× 相手が受け付けませんでした(REJ)', timeout: `× 応答がありませんでした（${tries}回送信）` }[status] || status;
+}
+function addMsg(m) {
+  const d = document.createElement('div'); d.className = 'msg ' + (m.dir === 'out' ? 'out' : '');
+  const s = document.createElement('small'); s.textContent = `${hhmm(m.t)} ${m.dir === 'out' ? '→ ' + m.to : m.from + (m.via ? ' (' + m.via.toUpperCase() + ')' : '')}`;
+  d.appendChild(s); d.appendChild(document.createTextNode(m.text));
+  if (m.dir === 'out') { const st = document.createElement('small'); st.className = 'mst'; d.appendChild(st); msgEls.set(m.id, st); showMsgStatus(m.id, m.status || 'sent', m.tries || 1); }
+  $('msgs').prepend(d);
+}
+$('m-send').onclick = async () => {
+  try {
+    const via = $('m-via').value;
+    const body = { to: $('m-to').value, text: $('m-text').value, via };
+    if (via !== 'is') { body.path = $('m-path').value; try { localStorage.setItem('igate.msgPath', body.path); } catch { /* 保存不可でも動作 */ } }
+    await api('/api/message', body); $('m-text').value = '';
+  } catch (e) { toast(e.message); }
+};
+// 注意: onkeydown に false を返すとキー入力が取り消される(英数が打てなくなる)ため addEventListener を使う。日本語変換中のEnterでは送信しない
+$('m-text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) $('m-send').click(); });
+const syncPathRow = () => { $('m-pathrow').style.display = $('m-via').value === 'is' ? 'none' : ''; };
+$('m-via').onchange = syncPathRow;
+try { $('m-path').value = localStorage.getItem('igate.msgPath') ?? ''; } catch { /* 無視 */ }
+
+// ---- 状態 ----
+function showTncCard(st) {
+  const s = st[curN === 2 ? 'tnc2' : 'tnc'] || { state: 'off' }, ja = { off: '未接続', connecting: '接続中…', connected: '接続済み' }[s.state] || s.state;
+  $('tc-dot').className = 'dot ' + s.state; $('tnc-state').classList.toggle('okbox', s.state === 'connected');
+  $('tc-text').textContent = `${ja}${s.note ? '　' + s.note : ''}${s.state === 'connected' && lastKiss ? '　／　KISS開始コマンド送信済み' : ''}`;
+  $('b-tdisc').disabled = s.state === 'off'; $('b-tconnect').textContent = s.state === 'connected' ? 'TNCに再接続' : 'TNCに接続';
+}
+let lastKiss = false;
+function setStatus(st) {
+  lastStatus = st; dprsSt = st.dprs; dprsIsSt = st.dprsis; try { showDprs(); } catch { /* 初期化前 */ } showTncCard(st);
+  { const s = (curN === 2 ? st.is2 : st.is) || { state: 'off', note: '' }; $('b-idisc').disabled = s.state === 'off'; $('b-iconnect').textContent = s.state === 'connected' ? 'APRS-ISに再接続' : 'APRS-ISに接続'; $('is-text').textContent = `${{ off: '未接続', connecting: '接続中…', connected: '接続済み' }[s.state] || s.state}${s.note ? '　' + s.note : ''}`; }
+  $('p-tnc2').style.display = tnc2On() ? '' : 'none';
+  $('p-is2').style.display = call2() ? '' : 'none';
+  for (const k of ['is', 'tnc', 'tnc2', 'is2']) { if (!st[k]) continue; $('d-' + k).className = 'dot ' + st[k].state; $('t-' + k).textContent = st[k].note || ({ off: '未接続', connected: '接続', connecting: '接続中' }[st[k].state]); }
+}
+function setStats(s) {
+  const items = [['RF受信', s.rfRx], ['RF→IS中継', s.rfToIs], ['IS受信', s.isRx], ['吐き出し(IS→RF)', (s.ruleGated || 0) + (s.isToRf || 0), 1], ['デジピーター', s.digipeated || 0], ['ビーコン(RF)', s.beaconRf || 0], ['RF送信 合計', s.txFrames || 0, 1], ['破棄', s.dropped]];
+  const bar = $('statbar'); bar.className = 'sb'; bar.textContent = '';
+  items.forEach(([k, v, hot]) => { const sp = document.createElement('span'); if (hot) sp.className = 'hot'; sp.append(k); const b = document.createElement('b'); b.textContent = v; sp.appendChild(b); bar.appendChild(sp); });
+}
+function renderHeard(list) {
+  const g = $('heard'); g.textContent = '';
+  list.sort((a, b) => b.t - a.t).forEach((h) => {
+    const c = document.createElement('div'); c.className = 'hc';
+    const cs = document.createElement('div'); cs.className = 'cs'; cs.textContent = h.call;
+    const ag = document.createElement('div'); ag.className = 'ag'; ag.textContent = `${fmtAgo(h.t)}（${hhmm(h.t)}）` + (h.tnc && tnc2On() ? ' TNC' + h.tnc : '');
+    const bd = document.createElement('span'); bd.className = 'bd' + (h.via ? '' : ' dr'); bd.textContent = h.via ? '経由 ' + h.via : '直接';
+    const bar = document.createElement('div'); bar.className = 'bar'; const i = document.createElement('i'); i.style.width = Math.max(4, 100 - Math.min(100, (Date.now() - h.t) / 18000)) + '%'; bar.appendChild(i);
+    const dv = document.createElement('div'); dv.className = 'dev'; dv.textContent = h.dev || '機種不明'; if (!h.dev) dv.classList.add('unk');
+    c.append(cs, dv, ag, bd, bar); g.appendChild(c);
+  });
+}
+
+function showNet(n) {
+  const b = $('netbar'); if (!n || n.online !== false) { b.style.display = 'none'; return; }
+  b.textContent = `PCのネット接続が切れています（${hhmm(n.since)} から）。復帰すると自動でつなぎ直します`; b.style.display = 'block';
+}
+let lastStatus = null;
+function showStall(t) {
+  const pill = $('t-tnc'); if (!t || !lastStatus || lastStatus.tnc.state !== 'connected') return;
+  const m = Math.floor((t.idleSec || 0) / 60);
+  if (t.health === 'error') { pill.textContent = `TNC異常: ${t.healthText || ''}`; pill.style.color = '#c0392b'; }
+  else if (t.health === 'quiet') { pill.textContent = `受信が静か ${m}分 (異常ではありません)`; pill.style.color = '#b7791f'; }
+  else pill.style.color = '';
+}
+setInterval(() => { refreshStatus(); }, 20000);
+let tncSt = [null, null, null];
+function tncDiag(t1, t2) { tncSt[1] = t1 || tncSt[1]; tncSt[2] = t2 || tncSt[2]; const t = tncSt[curN]; if (t1) showStall(t1); if (t) { lastKiss = !!t.kissSent; if (lastStatus) showTncCard(lastStatus); } if (t) $('tncdiag').textContent = `TNCからの受信: ${t.bytes} バイト / 有効フレーム ${t.frames} / 不正 ${t.bad}${t.idleEmits ? ' / 終端なしで確定 ' + t.idleEmits : ''}　　TNCへの送信: ${t.txFrames || 0} フレーム / ${t.txBytes || 0} バイト${t.txErr ? ' / エラー ' + t.txErr : ''}${t.lastTxHex ? '\n最後に送ったKISSフレーム: ' + t.lastTxHex : ''}${t.lastBadHex ? '\n最後に読み取れなかった受信フレーム: ' + t.lastBadHex : ''}`; }
+
+// ---- APRS-IS サーバーの選択 (主・副・予備) ----
+const IS_HOSTS = ['fukuoka.aprs2.net', 'hakata.aprs2.net', 'tokyo.aprs2.net', 'osaka.aprs2.net', 'sapporo.aprs2.net'];
+const IS_PORTS = [[14579, '14579（日本のみ）'], [14580, '14580（フィルター指定可）'], [10152, '10152（全世界）']];
+(() => {
+  const box = $('svbox'); if (!box) return;
+  [['主', 1], ['副', 2], ['予備（なくてもよい）', 3]].forEach(([nm, i]) => {
+    const row = document.createElement('div'); row.className = 'two'; row.style.alignItems = 'end'; row.style.marginBottom = '8px';
+    row.innerHTML = `<label class="f">サーバー (${nm})<select id="c-sh${i}"><option value="">（未設定）</option>${IS_HOSTS.map((x) => `<option value="${x}">${x}</option>`).join('')}<option value="__other">その他（手入力）</option></select></label>` +
+      `<label class="f">ポート<select id="c-sp${i}">${IS_PORTS.map(([p, t]) => `<option value="${p}">${t}</option>`).join('')}</select></label>` +
+      `<label class="f" id="c-so${i}w" style="display:none;grid-column:1/3">サーバー名（手入力）<input type="text" id="c-so${i}" placeholder="rotate.aprs2.net" autocomplete="off" spellcheck="false"></label>`;
+    box.appendChild(row);
+    $('c-sh' + i).addEventListener('change', () => { $('c-so' + i + 'w').style.display = $('c-sh' + i).value === '__other' ? '' : 'none'; });
+  });
+})();
+function setSv(i, s) {
+  const m = /^([A-Za-z0-9.-]+)(?::(\d{1,5}))?$/.exec(String(s || '').trim());
+  if (!m) { $('c-sh' + i).value = ''; $('c-so' + i).value = ''; $('c-so' + i + 'w').style.display = 'none'; return; }
+  const host = m[1].toLowerCase(), port = m[2] || '14580';
+  const known = IS_HOSTS.includes(host);
+  $('c-sh' + i).value = known ? host : '__other';
+  $('c-so' + i).value = known ? '' : m[1];
+  $('c-so' + i + 'w').style.display = known ? 'none' : '';
+  const sp = $('c-sp' + i);
+  if (![...sp.options].some((o) => o.value === port)) { const o = document.createElement('option'); o.value = port; o.textContent = `${port}（現在の設定）`; sp.appendChild(o); }
+  sp.value = port;
+}
+function getSv(i) {
+  const v = $('c-sh' + i).value;
+  const host = v === '__other' ? $('c-so' + i).value.trim() : v;
+  return host ? `${host}:${$('c-sp' + i).value}` : '';
+}
+// ---- 設定 ----
+const F = ['autoReplyText', 'callsign', 'filter', 'lat', 'lon', 'symbolTable', 'symbolCode', 'comment', 'beaconIsMin', 'beaconRfMin', 'beaconPath', 'gatePath', 'retainMin', 'logKeepDays', 'alertMin', 'listen', 'dxReset', 'dxUnit', 'uiFlood', 'uiTrace', 'uiLimit', 'localMin'];
+const B = ['msgCommands', 'autoReply', 'isAutoConnect', 'digipeat', 'rxOnly', 'gateRfToIs', 'gateIsToRf', 'txEnabled', 'alertEnabled', 'logEnabled', 'dxIs', 'dxRf'];
+const FG = F.filter((k) => !PF.includes(k)), BG = B.filter((k) => !PB.includes(k));
+const leEx = makeListEditor('ex', { upper: true, sort: true, split: /[,\s]+/, valid: /^[A-Z0-9]{1,9}(-\d{1,2})?\*?$/ });
+// ---- PHG の計算（サーバーと同じ式）と表示 ----
+function phgInfo() {
+  const R = Math.max(0, Math.min(9, Math.floor(+$('c-phgRate').value || 0))), P = +$('c-phgPower').value || 0, H = +$('c-phgHeight').value || 0, G = +$('c-phgGain').value || 0, D = +$('c-phgDir').value || 0;
+  const p = Math.max(0, Math.min(9, Math.round(Math.sqrt(Math.max(0, P))))), ft = Math.max(1, H / 0.3048);
+  const h = Math.max(0, Math.min(9, Math.round(Math.log2(ft / 10)))), g = Math.max(0, Math.min(9, Math.round(G)));
+  const heightFt = 10 * 2 ** h, watts = p * p;
+  const mi = Math.sqrt(2 * heightFt * Math.sqrt((watts / 10) * (10 ** (g / 10) / 2)));
+  return { code: `${p}${h}${g}${D}${R || ''}`, watts, heightM: heightFt * 0.3048, gain: g, km: mi * 1.609344, dir: D };
+}
+function showPhg() {
+  const x = phgInfo(), dirs = (lastMeta && lastMeta.phgDirs) || [];
+  $('phg-text').textContent = `PHG${x.code}/ → 通達範囲 約 ${x.km.toFixed(1)} km (送信される値: ${x.watts} W / ${x.heightM.toFixed(1)} m / ${x.gain} dBi / ${dirs[x.dir] || '無指向'})`;
+}
+// ---- 緯度経度: APRS形式 (緯度 DDMM.mmN / 経度 DDDMM.mmE) で入力・表示。内部では小数で持つ(パケットの文字列は同じになる) ----
+function coordFmt(v, isLat) {
+  v = Number(v); if (!Number.isFinite(v)) v = 0;
+  const hemi = isLat ? (v >= 0 ? 'N' : 'S') : (v >= 0 ? 'E' : 'W'), a = Math.abs(v);
+  let d = Math.floor(a), m = Math.round((a - d) * 60 * 100) / 100;
+  if (m >= 60) { d += 1; m = 0; }
+  return String(d).padStart(isLat ? 2 : 3, '0') + m.toFixed(2).padStart(5, '0') + hemi;
+}
+function coordParse(s, isLat) {
+  const m = (isLat ? /^(\d{2})(\d{2}\.\d{2})([NS])$/ : /^(\d{3})(\d{2}\.\d{2})([EW])$/).exec(String(s).replace(/\s+/g, '').toUpperCase());
+  const bad = () => new Error(isLat ? '緯度は、DDMM.mmN の形（度分.分 + N か S）で入力してください' : '経度は、DDDMM.mmE の形（度分.分 + E か W）で入力してください');
+  if (!m || +m[2] >= 60) throw bad();
+  const v = +m[1] + parseFloat(m[2]) / 60;
+  if (v > (isLat ? 90 : 180)) throw bad();
+  return (m[3] === 'S' || m[3] === 'W') ? -v : v;
+}
+// 文字のフォント (この画面を開いたブラウザごとに保存。空欄=標準)
+(function () {
+  const el = $('c-uiFont'); if (!el) return;
+  const base = '-apple-system,"Hiragino Sans",system-ui,sans-serif';
+  const apply = (v) => { const n = String(v || '').replace(/["\\;{}<>]/g, '').trim(); document.documentElement.style.setProperty('--uifont', n ? `"${n}",${base}` : base); };
+  let v = ''; try { v = localStorage.getItem('igatex.font') || ''; } catch (e) {}
+  el.value = v; apply(v);
+  el.addEventListener('input', () => { apply(el.value); try { localStorage.setItem('igatex.font', el.value.trim()); } catch (e) {} });
+})();
+['c-phgPower', 'c-phgHeight', 'c-phgGain', 'c-phgDir', 'c-phgRate', 'c-phgEnabled', 'c-lat', 'c-lon'].forEach((id) => { $(id).addEventListener('input', showPhg); $(id).addEventListener('change', showPhg); });
+// ---- シンボル: 一覧から選ぶ / アイコン表示 ----
+let lastMeta = null;
+const OVL = (t) => /^[0-9A-Z]$/.test(t || '');
+function symKey(t, c) { return t === '/' ? '/' + c : (t === '\\' || OVL(t)) ? '\\' + c : ''; }
+function showSym() {
+  const list = (lastMeta && lastMeta.symbols) || [], t = $('c-symbolTable').value, c = $('c-symbolCode').value;
+  const key = symKey(t, c), hit = key && list.find((x) => x.key === key);
+  $('sym-icon').textContent = hit ? (hit.icon || '▫️') + (OVL(t) ? t : '') : '❓'; $('sym-icon').title = hit ? hit.label : `${t}${c}`;
+  $('c-symSel').value = hit && hit.std ? hit.key : '';
+  const alt = key.startsWith('\\'); $('symovl-w').style.display = alt || !key ? '' : 'none';
+  $('c-symOvl').value = OVL(t) ? t : '';
+}
+$('c-symSel').addEventListener('change', () => {
+  const key = $('c-symSel').value; if (!key) return;
+  $('c-symbolTable').value = key[0] === '/' ? '/' : ($('c-symOvl').value || '\\'); $('c-symbolCode').value = key[1]; showSym();
+});
+$('c-symOvl').addEventListener('change', () => { const t = $('c-symbolTable').value; if (t === '\\' || OVL(t)) { $('c-symbolTable').value = $('c-symOvl').value || '\\'; showSym(); } });
+['c-symbolTable', 'c-symbolCode'].forEach((id) => $(id).addEventListener('input', showSym));
+function buildMeta(meta) {
+  if (!meta) return; lastMeta = meta;
+  const sel = $('c-symSel'); sel.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '（その他・上の欄に直接入力）'; sel.appendChild(o0);
+  [['/', '主テーブル ( / )'], ['\\', '代替テーブル ( \\ ・オーバーレイ可)']].forEach(([tb, nm]) => {
+    const g = document.createElement('optgroup'); g.label = nm;
+    meta.symbols.filter((x) => x.table === tb && x.std).forEach((x) => { const o = document.createElement('option'); o.value = x.key; o.textContent = `${x.icon || '▫️'} ${x.label}  [${x.key}]`; g.appendChild(o); });
+    sel.appendChild(g);
+  });
+  const ov = $('c-symOvl'); ov.textContent = ''; const n0 = document.createElement('option'); n0.value = ''; n0.textContent = 'なし'; ov.appendChild(n0);
+  [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].forEach((ch) => { const o = document.createElement('option'); o.value = ch; o.textContent = ch; ov.appendChild(o); });
+  try { buildObjSym(); } catch { /* ignore */ }
+  const d = $('c-phgDir'); d.textContent = ''; meta.phgDirs.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = n; d.appendChild(o); });
+}
+function fillMail(c) {
+  const m = c.mail || {};
+  $('c-mailEnabled').checked = !!m.enabled; $('c-mailTo').value = m.to || ''; $('c-mailUser').value = m.user || '';
+  $('c-mailPass').value = ''; $('c-mailPass').placeholder = m.passSet ? '設定済み（変更時のみ入力）' : '例: abcd efgh ijkl mnop';
+  const n = c.notify || {}, d = c.discord || {};
+  $('c-nAlert').checked = n.alert !== false; $('c-nRecover').checked = n.recover !== false; $('c-nDaily').checked = n.daily !== false; $('c-nHour').value = n.dailyHour ?? 8;
+  $('c-discEnabled').checked = !!d.enabled; $('c-discUrl').value = ''; $('c-discUrl').placeholder = d.urlSet ? '設定済み（変更時のみ入力）' : 'https://discord.com/api/webhooks/…';
+  $('c-mailHost').value = m.host || 'smtp.gmail.com'; $('c-mailPort').value = m.port || 465;
+}
+function showDiscLast(l) { $('d-status').textContent = l ? `${new Date(l.t).toLocaleString('ja-JP', { hour12: false })} ${l.ok ? '送信できました' : '失敗: ' + l.text}` : ''; }
+function showMailLast(l) { $('m-status').textContent = l ? `${new Date(l.t).toLocaleString('ja-JP', { hour12: false })} ${l.ok ? '送信できました' : '失敗: ' + l.text}` : ''; }
+
+// ---- Device List (Heard に出す機種名の追加) ----
+let devCustom = [];
+function renderDev() {
+  const ul = $('dv-list'); ul.textContent = '';
+  if (!devCustom.length) { const li = document.createElement('li'); li.className = 'hint'; li.style.padding = '8px'; li.textContent = '追加したものは、まだありません'; ul.appendChild(li); return; }
+  devCustom.forEach((d, i) => {
+    const li = document.createElement('li'); li.style.cssText = 'display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)';
+    const t = document.createElement('span'); t.style.flex = '1'; t.textContent = `${d.tocall ? '宛先 ' + d.tocall : ''}${d.tocall && d.mice ? '　/　' : ''}${d.mice ? 'Mic-E ' + d.mice : ''}　→　${d.name}`;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = '削除'; x.onclick = () => { devCustom.splice(i, 1); renderDev(); };
+    li.append(t, x); ul.appendChild(li);
+  });
+}
+function devAddPending() {
+  const tocall = $('dv-tocall').value.trim().toUpperCase(), mice = $('dv-mice').value.trim(), name = $('dv-name').value.trim();
+  if (!tocall || !mice || !name) return false; // 宛先と Mic-E 記号の、両方が必要
+  devCustom = devCustom.filter((d) => !(d.tocall === tocall && d.mice === mice));
+  devCustom.push({ tocall, mice, name });
+  $('dv-tocall').value = ''; $('dv-mice').value = ''; $('dv-name').value = ''; renderDev(); return true;
+}
+$('dv-add').onclick = () => { if (!devAddPending()) toast('宛先・Mic-E記号・表示名の、3つとも入れてください'); };
+let curN = 1; const tncCfg = [null, {}, { type: 'none' }];
+function fillTnc(t) {
+  $('c-ttype').value = t.type; $('c-tpath').value = t.path; $('c-tbaud').value = t.baud; $('c-thost').value = t.host; $('c-tport').value = t.port; $('c-tauto').checked = t.autoConnect !== false; $('c-tstall').value = t.stallMin ?? 15; $('c-tkeep').value = t.keepAliveMin ?? 2; $('c-ttxd').value = Math.round((t.txDelayMs ?? 200) / 10); $('c-ttail').value = t.txTail ?? 4; $('c-tslot').value = t.slotTime ?? 10; $('c-tpers').value = t.persist ?? 64; $('c-tfdup').checked = t.fullDup === true; $('c-trestart').checked = t.autoRestart === true; $('c-tkiss').checked = !!t.kissInit; $('c-tkexit').checked = t.kissExit !== false; $('c-tcmd').value = t.kissCmd || PRESETS.ui; syncPreset(); refreshPorts(lastPorts);
+  $('c-tagwp').value = t.agwPort ?? 0; $('c-tgate').checked = t.gate !== false; $('c-tbeacon').checked = t.beacon !== false; $('c-tdigi').checked = t.digi !== false;
+}
+function fillConfig(c) {
+  devCustom = Array.isArray(c.deviceCustom) ? c.deviceCustom.map((d) => ({ ...d })) : []; try { renderDev(); } catch { /* ignore */ }
+  try { fillMail(c); } catch { /* ignore */ }
+  curCfg = c; try { renderSetup(); } catch { /* ignore */ }
+  FG.forEach((k) => ($('c-' + k).value = c[k] ?? '')); BG.forEach((k) => ($('c-' + k).checked = !!c[k]));
+  tncCfg[1] = c.tnc; tncCfg[2] = c.tnc2 || { type: 'none' };
+  prof[1] = profFromCfg(c, 1); prof[2] = profFromCfg(c, 2);
+  rulesCfg[1] = c.isToRfRules || []; rulesCfg[2] = (c.station2 && c.station2.isToRfRules) || []; rateCfg[1] = c.rateLimit || {}; rateCfg[2] = (c.station2 && c.station2.rateLimit) || {};
+  profFill(curN);
+  try { fillDprs(c.dprs); } catch { /* D-PRS のない版 */ }
+  try { if (localStorage.getItem('igate.msgPath') === null && !$('m-path').value) $('m-path').value = c.beaconPath || ''; } catch { if (!$('m-path').value) $('m-path').value = c.beaconPath || ''; }
+  applyProf();
+}
+$('b-save').onclick = async () => {
+  profRead();
+  const geo = (o, who) => { if (!String(o.lat).trim() && !String(o.lon).trim()) return { lat: 0, lon: 0 }; try { return { lat: coordParse(o.lat, true), lon: coordParse(o.lon, false) }; } catch (e) { toast(who + e.message); return null; } };
+  const g1 = geo(prof[1], ''), g2 = geo(prof[2], 'TNC2の'); if (!g1 || !g2) return;
+  try {if ($('c-dlat')) { coordParse($('c-dlat').value, true); coordParse($('c-dlon').value, false); } } catch (e) { toast(e.message); return; }
+  const body = {};
+  if ($('ex-in').value.trim()) $('ex-add').click(); // 入力途中の除外局も、取りこぼさない
+  profRead();
+  body.dprs = dprsFromForm(); body.tnc = tncCfg[1]; body.tnc2 = tncCfg[2];
+  FG.forEach((k) => (body[k] = $('c-' + k).value)); BG.forEach((k) => (body[k] = $('c-' + k).checked));
+  const toCfg = (o, g) => { const r = { lat: g.lat, lon: g.lon, isServers: o.servers, digiMode: o.digiWide ? 'wide' : 'fillin', excludeCalls: o.excl, phg: o.phg }; PF.forEach((k) => { if (k !== 'lat' && k !== 'lon') r[k] = o[k]; }); PB.forEach((k) => { r[k] = o[k]; }); if (o.pass) r.passcode = o.pass; return r; };
+  Object.assign(body, toCfg(prof[1], g1)); body.station2 = toCfg(prof[2], g2);
+  if (tnc2On() && !body.station2.callsign.trim()) { toast('TNC2のコールサイン-SSID を入れてください（TNC2 SetUp タブの My Station）'); return; }
+  if (body.station2.callsign.trim() && body.station2.callsign.trim().toUpperCase() === String(body.callsign).trim().toUpperCase()) { toast('TNC2のコールサイン-SSID は、TNC1と別にしてください'); return; }
+  devAddPending(); body.deviceCustom = devCustom; // 入力途中の機種名も、取りこぼさない
+  body.mail = { enabled: $('c-mailEnabled').checked, to: $('c-mailTo').value, user: $('c-mailUser').value, host: $('c-mailHost').value, port: $('c-mailPort').value };
+  if ($('c-mailPass').value) body.mail.pass = $('c-mailPass').value;
+  body.notify = { alert: $('c-nAlert').checked, recover: $('c-nRecover').checked, daily: $('c-nDaily').checked, dailyHour: $('c-nHour').value };
+  body.discord = { enabled: $('c-discEnabled').checked }; if ($('c-discUrl').value) body.discord.url = $('c-discUrl').value.trim();
+  // 別のボタンで保存する項目も、まとめて保存する (吐き出し局数の制限・編集中の吐き出しルール)
+  try { await rlSave(); } catch { /* 個別にトースト表示済み */ }
+  if ($('r-name').value.trim()) { try { await ruleAct('save'); } catch { /* 個別にトースト表示済み */ } }
+  try { const r = await api('/api/config', body); fillConfig(r.config); toast('保存しました'); } catch (e) { toast(e.message); }
+};
+$('b-disctest').onclick = async () => {
+  $('d-status').textContent = '送信中…';
+  try { await $('b-save').onclick(); await api('/api/discord-test', {}); $('d-status').textContent = '送信できました。Discordを確認してください'; }
+  catch (e) { $('d-status').textContent = '失敗: ' + e.message; }
+};
+$('b-mailtest').onclick = async () => {
+  $('m-status').textContent = '送信中…';
+  try { await $('b-save').onclick(); await api('/api/mail-test', {}); $('m-status').textContent = '送信できました。メールを確認してください'; }
+  catch (e) { $('m-status').textContent = '失敗: ' + e.message; }
+};
+$('b-beacon').onclick = async () => { try { const j = await api('/api/beacon', { n: curN }); const r = j.result || {}; toast(`ビーコン  インターネット: ${r.is}  /  RF: ${r.rf}`); } catch (e) { toast(e.message); } };
+
+// ---- 吐き出し局数の制限 ----
+let lastRate = null;
+function showRate() {
+  const r = rateSt[curN]; if (!r) return;
+  const left = r.pausedUntil ? Math.max(0, Math.ceil((r.pausedUntil - Date.now()) / 1000)) : 0;
+  const base = `直近 1分 ${r.c1}/${r.limits.min1}局 ・ 2分 ${r.c2}/${r.limits.min2}局 ・ 3分 ${r.c3}/${r.limits.min3}局`;
+  $('rl-status').textContent = left > 0 ? `休止中（あと ${Math.floor(left / 60)}分${String(left % 60).padStart(2, '0')}秒）　${base}` : `吐き出し中　${base}`;
+  $('t-rate').style.display = left > 0 ? '' : 'none';
+  if (left > 0) $('t-rate-text').textContent = `吐き出し休止中 あと${left}秒`;
+}
+function setRate(r, r2) { rateSt[1] = r; if (r2) rateSt[2] = r2; showRate(); }
+setInterval(showRate, 1000);
+const rlSave = async () => { // 「保存して適用」から呼ぶ (TNC1用・TNC2用を、それぞれ保存する)
+  try {
+    rateCfg[curN] = rlForm();
+    for (const n of [1, 2]) { const v = rateCfg[n]; if (v && v.min1 !== undefined) await api('/api/ratelimit', { n, ...v }); }
+    const st = await (await fetch('/api/state')).json(); setRate(st.rate, st.rate2); toast('保存しました');
+  } catch (e) { toast(e.message); }
+};
+$('rl-resume').onclick = async () => { try { const r = await api('/api/ratelimit', { action: 'resume', n: curN }); const st = await (await fetch('/api/state')).json(); setRate(st.rate, st.rate2); toast('休止を解除しました'); } catch (e) { toast(e.message); } };
+
+// ---- 吐き出しルール ----
+const TYPE_LABEL = { any: 'すべて', position: '位置', status: 'ステータス', message: 'メッセージ', weather: '気象' };
+// 追加・削除しやすい一覧入力（IGATE.INI のようにスクロールして確認できる）
+function makeListEditor(id, opt) {
+  const input = $(id + '-in'), list = $(id + '-list'), count = $(id + '-count'); let items = [];
+  const norm = (s) => { s = String(s).trim(); return opt.upper ? s.toUpperCase() : s; };
+  function render() {
+    list.textContent = '';
+    (opt.sort ? [...items].sort() : items).forEach((v) => {
+      const li = document.createElement('li'); const sp = document.createElement('span'); sp.textContent = v;
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'le-x'; x.textContent = '×'; x.title = '削除'; x.setAttribute('aria-label', v + ' を削除');
+      x.onclick = () => { items = items.filter((i) => i !== v); render(); };
+      li.append(sp, x); list.appendChild(li);
+    });
+    if (!items.length) { const li = document.createElement('li'); li.className = 'le-empty'; li.textContent = 'まだありません'; list.appendChild(li); }
+    count.textContent = `${items.length} 件`;
+  }
+  function add(text) {
+    const bad = [];
+    String(text).split(opt.split).map(norm).filter(Boolean).forEach((v) => {
+      if (opt.valid && !opt.valid.test(v)) { bad.push(v); return; }
+      if (!items.includes(v)) items.push(v);
+    });
+    render(); if (bad.length) toast(`追加できない文字があります: ${bad.slice(0, 3).join(', ')}`);
+  }
+  const doAdd = () => { if (input.value.trim()) { add(input.value); input.value = ''; } input.focus(); };
+  $(id + '-add').onclick = doAdd;
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); doAdd(); } });
+  input.addEventListener('paste', () => setTimeout(() => { if (opt.split.test(input.value.trim())) doAdd(); }, 0)); // まとめて貼り付けたら即追加
+  $(id + '-clear').onclick = () => { if (items.length && confirm(`${items.length} 件をすべて削除しますか？`)) { items = []; render(); } };
+  render();
+  return { get: () => items.slice(), set: (a) => { items = []; (a || []).forEach((v) => { const n = norm(v); if (n && !items.includes(n)) items.push(n); }); render(); } };
+}
+const leCalls = makeListEditor('r-calls', { upper: true, sort: true, split: /[,\s]+/, valid: /^[A-Z0-9*?-]{1,12}$/ });
+const MICE_JA = { 'Off Duty': 'Off Duty（勤務外）', 'En Route': 'En Route（移動中）', 'In Service': 'In Service（運用中）', Returning: 'Returning（帰路）', Committed: 'Committed（出動中）', Special: 'Special', Priority: 'Priority（優先）', Emergency: 'Emergency（緊急）' };
+function makeChips(id, items) { // items: [{value,label}]
+  const box = $(id); box.textContent = '';
+  items.forEach((it) => { const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.value = it.value; l.append(c, document.createTextNode(it.label)); box.appendChild(l); });
+  return { get: () => [...box.querySelectorAll('input:checked')].map((c) => c.value), set: (a) => box.querySelectorAll('input').forEach((c) => { c.checked = (a || []).includes(c.value); }) };
+}
+function makeSymList(items) { // items: SYMBOL_TABLE の std のもの
+  const box = $('r-sym'); box.textContent = '';
+  [['/', '主テーブル ( / )'], ['\\', '代替テーブル ( \\ ・オーバーレイ文字つきも含む)']].forEach(([tb, nm]) => {
+    const g = document.createElement('div'); g.className = 'sg'; g.textContent = nm; box.appendChild(g);
+    items.filter((x) => x.table === tb).forEach((x) => {
+      const l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'), k = document.createElement('small');
+      c.type = 'checkbox'; c.value = x.key; s.textContent = `${x.icon || '▫️'} ${x.label}`; k.textContent = x.key; l.dataset.q = `${x.label} ${x.key}`.toLowerCase();
+      l.append(c, s, k); box.appendChild(l);
+    });
+  });
+  const upd = () => { $('r-symn').textContent = `選択中 ${box.querySelectorAll('input:checked').length} 件`; };
+  box.addEventListener('change', upd);
+  $('r-symq').oninput = () => { const q = $('r-symq').value.trim().toLowerCase(); box.querySelectorAll('label').forEach((l) => { l.style.display = !q || l.dataset.q.includes(q) ? '' : 'none'; }); };
+  $('r-symclr').onclick = (e) => { e.preventDefault(); box.querySelectorAll('input').forEach((c) => { c.checked = false; }); upd(); };
+  return { get: () => [...box.querySelectorAll('input:checked')].map((c) => c.value), set: (a) => { box.querySelectorAll('input').forEach((c) => { c.checked = (a || []).includes(c.value); }); upd(); } };
+}
+let chMice = makeChips('r-mice', []), chSym = { get: () => [], set: () => {} };
+function buildChips(meta) {
+  if (!meta) return;
+  const m = chMice.get(), y = chSym.get();
+  chMice = makeChips('r-mice', meta.miceMessages.slice().reverse().map((v) => ({ value: v, label: MICE_JA[v] || v })));
+  chSym = makeSymList(meta.symbols.filter((v) => v.std));
+  chMice.set(m); chSym.set(y);
+}
+const csv = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+
+function ruleFromForm() {
+  return { name: $('r-name').value, calls: leCalls.get().join(','), miceMessages: chMice.get(), symbols: chSym.get(), minSpeedKmh: $('r-speed').value, type: $('r-type').value,
+    path: $('r-path').value, enabled: $('r-enabled').checked };
+}
+function loadRule(r) {
+  $('r-name').value = r.name; leCalls.set(csv(r.calls)); chMice.set(r.miceMessages); chSym.set(r.symbols); $('r-type').value = r.type;
+  $('r-speed').value = r.minSpeedKmh || 0; $('r-path').value = r.path; $('r-enabled').checked = !!r.enabled;
+}
+let symLabel = {};
+function renderRules(list) {
+  const tb = $('rules'); tb.textContent = '';
+  (list || []).forEach((r) => {
+    const tr = document.createElement('tr'); tr.className = 'pick'; tr.onclick = () => loadRule(r);
+    const sum = (s, n) => { const a = csv(s); return a.length > n ? `${a.slice(0, n).join(', ')} ほか${a.length - n}件` : a.join(', '); };
+    const cond = [r.calls && `局: ${sum(r.calls, 3)}`, (r.miceMessages || []).length > 0 && `Mic-E: ${r.miceMessages.join('/')}`, (r.symbols || []).length > 0 && `アイコン: ${sum(r.symbols.map((k) => (symLabel[k] || k)).join(','), 3)}`, r.minSpeedKmh > 0 && `${r.minSpeedKmh}km/h以上`, `種別: ${TYPE_LABEL[r.type] || r.type}`].filter(Boolean).join(' / ');
+    [r.name, cond, r.enabled ? '有効' : '停止'].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  if (!(list || []).length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 3; td.className = 'hint'; td.textContent = 'ルールはまだありません'; tr.appendChild(td); tb.appendChild(tr); }
+}
+async function ruleAct(action) {
+  try { const r = await api('/api/rules', { action, n: curN, rule: ruleFromForm() }); rulesCfg[curN] = r.rules; renderRules(r.rules); toast(action === 'delete' ? '削除しました' : '保存しました'); }
+  catch (e) { toast(e.message); }
+}
+$('r-save').onclick = () => ruleAct('save');
+$('r-del').onclick = () => { if ($('r-name').value.trim() && confirm(`ルール「${$('r-name').value}」を削除しますか？`)) ruleAct('delete'); };
+$('r-clear').onclick = () => loadRule({ name: '', calls: '', miceMessages: [], symbols: [], minSpeedKmh: 0, type: 'any', path: '', enabled: true });
+
+// ---- ポート検出・手順プリセット ----
+let lastPorts = [];
+const dxTxt = ['', '', ''];
+function showDx() { const t = dxTxt[curN === 2 ? 2 : 1]; $('dx-text').textContent = t ? `現在の記録: ${t}` : '現在の記録: なし'; }
+function setDx(t, t2) { dxTxt[1] = t || ''; dxTxt[2] = t2 || ''; showDx(); }
+function refreshPorts(list, autofill) {
+  lastPorts = list || [];
+  const sel = $('c-tsel'); sel.textContent = '';
+  const first = document.createElement('option'); first.value = ''; first.textContent = lastPorts.length ? '（選択してください）' : '（検出なし：無線機を接続/ペアリングして再検索）'; sel.appendChild(first);
+  lastPorts.forEach((p) => { const o = document.createElement('option'); o.value = p.path; o.textContent = `${p.label}  ${p.path}`; sel.appendChild(o); });
+  sel.value = lastPorts.some((p) => p.path === $('c-tpath').value) ? $('c-tpath').value : '';
+  { const ds = $('c-dsel'); ds.textContent = ''; const f0 = document.createElement('option'); f0.value = ''; f0.textContent = lastPorts.length ? '（選択してください）' : '（検出なし：無線機を接続して再検索）'; ds.appendChild(f0); lastPorts.forEach((p) => { const o = document.createElement('option'); o.value = p.path; o.textContent = `${p.label}  ${p.path}`; ds.appendChild(o); }); ds.value = lastPorts.some((p) => p.path === $('c-dpath').value) ? $('c-dpath').value : ''; }
+  if (autofill && !$('c-tpath').value && lastPorts.length === 1) $('c-tpath').value = lastPorts[0].path;
+}
+function dprsBanner() { const on = $('c-dprs').checked, conc = $('c-dconc').checked; const banon = on && !conc; { const b = ($('c-dcall').value || '').trim().toUpperCase().split('-')[0]; $('dprs-id').textContent = on ? `${conc ? '同時運用: 通常の APRS はそのまま動きます。' : ''}D-PRS 用の APRS-IS へは「${b ? b + '-IS' : '（コールサイン）-IS'}」でログインし、局名とビーコンは「${b ? b + '-I' : '（コールサイン）-I'}」、シンボルは D-STAR ゲートウェイ（オーバーレイ D の &）になります。` : 'D-PRS をオンにすると、局のSSIDは「-I」、ビーコンのシンボルは D-STAR ゲートウェイ（オーバーレイ D の &）になります。'; } document.querySelectorAll('.dprs-ban').forEach((e) => { e.style.display = banon ? '' : 'none'; }); }
+function fillDprs(d) { d = d || {}; $('c-dprs').checked = !!d.enabled; $('c-dconc').checked = !!d.concurrent; $('c-dpath').value = d.path || ''; $('c-dbaud').value = String(d.baud || 9600); $('c-dcall').value = d.callsign || ''; $('c-dpass').value = ''; $('c-dpass').placeholder = d.passSet ? '（変更するときだけ入力）' : '空欄＝自動計算'; $('c-dlat').value = coordFmt(d.lat, true); $('c-dlon').value = coordFmt(d.lon, false); $('c-dcom').value = d.comment ?? ''; $('c-dbm').value = d.beaconMin ?? 30; dprsBanner(); const ds = $('c-dsel'); ds.value = lastPorts.some((p) => p.path === $('c-dpath').value) ? $('c-dpath').value : ''; }
+const dprsFromForm = () => ({ enabled: $('c-dprs').checked, concurrent: $('c-dconc').checked, path: $('c-dpath').value.trim(), baud: $('c-dbaud').value, callsign: $('c-dcall').value, passcode: $('c-dpass').value || undefined, lat: coordParse($('c-dlat').value, true), lon: coordParse($('c-dlon').value, false), comment: $('c-dcom').value, beaconMin: $('c-dbm').value });
+$('c-dprs').onchange = dprsBanner; $('c-dconc').onchange = dprsBanner; $('c-dcall').addEventListener('input', dprsBanner);
+$('c-dsel').onchange = () => { if ($('c-dsel').value) $('c-dpath').value = $('c-dsel').value; };
+let dprsSt = null, dprsStat = null, dprsIsSt = null;
+function showDprs() {
+  const st = dprsSt || { state: 'off', note: '' }, t = dprsStat;
+  const name = { off: 'オフ', connecting: '接続中', connected: '受信待ち' }[st.state] || st.state;
+  let x = `D-PRS: ${st.note && st.state !== 'connected' ? st.note : name}`;
+  if (st.state === 'connected') x = `D-PRS: ${st.note}（受信待ち）`;
+  if (t && t.enabled) x += `\n受信 ${t.bytes} バイト / D-PRS の行 ${t.lines} 件: 有効 ${t.ok} / CRC不一致 ${t.crcBad} / 読めない ${t.bad}${t.last ? '\n最後の有効データ: ' + t.last : ''}${t.lastBad ? '\n最後に読めなかった行: ' + t.lastBad : ''}`;
+  if (t && t.concurrent && dprsIsSt) x += `\nD-PRS 用の APRS-IS: ${dprsIsSt.state === 'off' ? (dprsIsSt.note || '未接続') : (dprsIsSt.note || dprsIsSt.state)}`;
+  $('dprs-text').textContent = x;
+}
+const tncFromForm = () => ({ type: $('c-ttype').value, path: $('c-tpath').value, baud: $('c-tbaud').value, host: $('c-thost').value, port: $('c-tport').value, kissInit: $('c-tkiss').checked, kissExit: $('c-tkexit').checked, kissCmd: $('c-tcmd').value, autoConnect: $('c-tauto').checked, stallMin: $('c-tstall').value, keepAliveMin: $('c-tkeep').value, txDelayMs: (+$('c-ttxd').value || 0) * 10, txTail: $('c-ttail').value, slotTime: $('c-tslot').value, persist: $('c-tpers').value, fullDup: $('c-tfdup').checked, autoRestart: $('c-trestart').checked, agwPort: $('c-tagwp').value, gate: $('c-tgate').checked, beacon: $('c-tbeacon').checked, digi: $('c-tdigi').checked });
+// 状態は通知(SSE)と最新の取得結果だけで更新する（応答が通知より遅れて届いても古い状態で上書きしない）
+async function refreshStatus() { try { const r = await (await fetch('/api/state')).json(); setStatus(r.status); tncDiag(r.tncStats, r.tncStats2); dprsStat = r.dprsStats; showDprs(); showNet(r.net); } catch { /* 無視 */ } }
+const isFromForm = () => ({ n: curN, callsign: $('c-callsign').value, passcode: $('c-passcode').value || undefined, isServers: [1, 2, 3].map(getSv), filter: $('c-filter').value, rxOnly: $('c-rxOnly').checked, isAutoConnect: $('c-isAutoConnect').checked });
+$('b-iconnect').onclick = async () => { try { await api('/api/is', { action: 'connect', n: curN, is: isFromForm() }); toast('APRS-ISへ接続します'); setTimeout(refreshStatus, 400); setTimeout(refreshStatus, 2500); } catch (e) { toast(e.message); } };
+$('b-idisc').onclick = async () => { try { await api('/api/is', { action: 'disconnect', n: curN }); toast('APRS-ISを切断しました'); setTimeout(refreshStatus, 300); } catch (e) { toast(e.message); } };
+$('b-tconnect').onclick = async () => { try { await api('/api/tnc', { action: 'connect', n: curN, tnc: tncFromForm() }); toast('TNCへ接続します'); setTimeout(refreshStatus, 400); setTimeout(refreshStatus, 2500); } catch (e) { toast(e.message); } };
+$('b-tdisc').onclick = async () => { try { await api('/api/tnc', { action: 'disconnect', n: curN }); toast('TNCを切断しました'); setTimeout(refreshStatus, 300); } catch (e) { toast(e.message); } };
+$('b-kiss').onclick = async () => { try { await api('/api/tnc/restart-kiss', { n: curN }); toast('KISSを再開始します（本体のアイコンを確認してください）'); } catch (e) { toast(e.message); } };
+$('c-tsel').onchange = () => { if ($('c-tsel').value) $('c-tpath').value = $('c-tsel').value; };
+$('b-ports').onclick = async () => { try { const r = await (await fetch('/api/ports')).json(); refreshPorts(r.ports); toast(`${r.ports.length} 件のポートを検出`); } catch { toast('検出に失敗しました'); } };
+const PRESETS = { ui: '^M\nHB 9600\nKISS ON\nRESTART' };
+function syncPreset() { const v = $('c-tcmd').value.trim(); $('c-tpreset').value = v === PRESETS.ui ? 'ui' : 'custom'; }
+$('c-tpreset').onchange = () => { const v = PRESETS[$('c-tpreset').value]; if (v !== undefined) $('c-tcmd').value = v; };
+$('c-tcmd').oninput = syncPreset;
+
+// ---- 起動 ----
+(async () => {
+  const s = await (await fetch('/api/state')).json();
+  if (s.meta) { symLabel = Object.fromEntries(s.meta.symbols.map((v) => [v.key, v.label])); buildChips(s.meta); buildMeta(s.meta); }
+  setDx(s.dx, s.dx2);
+  fillConfig(s.config); showMailLast(s.mailLast); showDiscLast(s.discordLast); try { syncLan(s.config.listen, s.lan); } catch { /* ignore */ } setRate(s.rate, s.rate2); tncDiag(s.tncStats, s.tncStats2); dprsStat = s.dprsStats; setStatus(s.status); setStats(s.stats); renderHeard(s.heard);
+  refreshPorts(s.ports, true);
+  pollDash(); s.packets.forEach((p) => addPacket(p)); renderRuleLog(); s.messages.forEach(addMsg);
+  if (!s.config.callsign) renderSetup(); // 初回は Status の「はじめに」案内から進める
+  const es = new EventSource('/api/events');
+  es.addEventListener('status', (e) => setStatus(JSON.parse(e.data)));
+  es.addEventListener('net', (e) => showNet(JSON.parse(e.data)));
+  es.addEventListener('packet', (e) => addPacket(JSON.parse(e.data)));
+  es.addEventListener('message', (e) => addMsg(JSON.parse(e.data)));
+  es.addEventListener('msg-status', (e) => { const s = JSON.parse(e.data); showMsgStatus(s.id, s.status, s.tries); });
+  es.addEventListener('log', (e) => toast(JSON.parse(e.data).text));
+  setInterval(async () => { try { const r = await (await fetch('/api/state')).json(); setStats(r.stats); setRate(r.rate, r.rate2); tncDiag(r.tncStats, r.tncStats2); renderHeard(r.heard); setDx(r.dx, r.dx2); } catch {} }, 2000);
+})();
+
+// ---- タブの見出し・Settings の項目切り替え (ver.1.31) ----
+(function () {
+  const heads = { log: ['Packets', '通信の流れ。RF・インターネット・送信を色分けして、時系列で表示します'], msg: ['Messages', 'メッセージのやりとり。相手からの受信確認(ACK)も表示します'], heard: ['Heard', '直近30分にRFで聴取した局'], obj: ['Objects', 'オブジェクトの作成・送信・削除'], set: ['Settings', '項目を選んで設定します'] };
+  for (const [k, [t, s]] of Object.entries(heads)) {
+    const sec = $('s-' + k); if (!sec) continue;
+    const h = document.createElement('div'); h.className = 'tabhead';
+    const b = document.createElement('b'); b.textContent = t; const sm = document.createElement('small'); sm.textContent = s; h.append(b, sm);
+    sec.insertBefore(h, sec.firstChild);
+  }
+  const sec = $('s-set');
+  { const cols = sec.querySelectorAll('.setgrid .col'), col = cols[cols.length - 1]; sec.querySelectorAll(':scope > .card').forEach((c) => { c.style.marginTop = ''; col.appendChild(c); }); } // 「iGateX について」も、ほかの項目と同じ場所に出す
+  const topSave = document.createElement('button'); topSave.className = 'btn pri'; topSave.type = 'button'; topSave.id = 'b-save-top'; topSave.textContent = '保存して適用'; topSave.style.marginLeft = 'auto'; topSave.onclick = () => $('b-save').click();
+  sec.querySelector('.tabhead').appendChild(topSave);
+  // 項目の統合と、名前の変更 (中身の入力欄は、そのまま移します)
+  { const byTitle = (t) => [...sec.querySelectorAll('.card')].find((c) => c.querySelector('h2') && c.querySelector('h2').textContent.trim() === t);
+    const merge = (to, from) => { const a = byTitle(to), b = byTitle(from); if (!a || !b) return; const h2 = b.querySelector('h2'); const sub = document.createElement('h3'); sub.className = 'subh'; sub.textContent = from; const wrap = document.createElement('div'); wrap.appendChild(sub); [...b.childNodes].forEach((n) => { if (n !== h2) wrap.appendChild(n); }); a.appendChild(wrap); b.remove(); };
+    merge('APRS-IS', 'ゲート');
+    merge('自局', 'ビーコン'); merge('自局', '出力・アンテナ (PHG)'); merge('自局', '最長距離 (DX)');
+    merge('APRS-IS → RF 吐き出しルール', '吐き出し局数の制限');
+    const ren = (o, n) => { const c = byTitle(o); if (c) c.querySelector('h2').textContent = n; };
+    for (const t of ['APRS-IS', 'TNC (RF)', '自局', 'メッセージの自動返信・コマンド', 'デジピータ', 'APRS-IS → RF 吐き出しルール']) { const c = byTitle(t); if (c) { const p = document.createElement('p'); p.className = 'warn dprs-ban'; p.style.display = 'none'; p.textContent = 'D-PRS がオンのため、この設定は使われず、止まっています（D-PRS タブの設定が使われます。D-PRS タブでオフにすると戻ります）。'; c.querySelector('h2').after(p); } }
+    ren('APRS-IS → RF 吐き出しルール', 'Inet to RF'); ren('自局', 'My Station'); ren('メッセージの自動返信・コマンド', 'Msg Setup'); ren('デジピータ', 'Digi Setup'); }
+  const ORDER = ['APRS-IS', 'TNC (RF)', 'My Station', 'Msg Setup', 'Digi Setup', 'Inet to RF', 'Device List', 'D-PRS', 'その他', 'iGateX について'];
+  const rank = (c) => { const i = ORDER.indexOf(c.querySelector('h2') ? c.querySelector('h2').textContent.trim() : ''); return i < 0 ? 99 : i; };
+  const cards = [...sec.querySelectorAll('.card')].sort((x, y) => rank(x) - rank(y)); // 項目の並び順 (一覧と、右の内容は、この順)
+  { const col = sec.querySelector('.setgrid .col'); cards.forEach((c) => col.appendChild(c)); }
+  const nav = document.createElement('div'); nav.className = 'setnav'; nav.id = 'setnav';
+  const btns = new Map();
+  const pick = (title) => {
+    let hit = cards.find((c) => c.querySelector('h2') && c.querySelector('h2').textContent.trim() === title) || cards[0];
+    cards.forEach((c) => c.classList.toggle('off', c !== hit));
+    const t = hit.querySelector('h2').textContent.trim();
+    btns.forEach((bt, k) => bt.classList.toggle('on', k === t));
+    try { localStorage.setItem('igate.setPick', t); } catch { /* 保存できなくても動作 */ }
+    sec.scrollTop = 0;
+  };
+  cards.forEach((c) => {
+    const h = c.querySelector('h2'); if (!h) return;
+    const t = h.textContent.trim(); const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = t; bt.onclick = () => pick(t); nav.appendChild(bt); btns.set(t, bt);
+  });
+  sec.classList.add('paged');
+  sec.insertBefore(nav, sec.querySelector('.setgrid'));
+  window.setPick = pick;
+  let saved = ''; try { saved = localStorage.getItem('igate.setPick') || ''; } catch { /* ignore */ }
+  pick(saved);
+})();
+</script>
+</body>
+</html>
